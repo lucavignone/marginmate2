@@ -41,6 +41,7 @@ button{cursor:pointer}.primary{background:var(--blue);color:white;border:0;borde
   <button data-page="sales">↗ &nbsp; Sales</button>
   <button data-page="calculator">⌗ &nbsp; Profit calculator</button>
   <button data-page="analytics">◫ &nbsp; Analytics</button>
+  <button data-page="insights">✦ &nbsp; AI Insights</button>
  </nav>
  <div class="side-note">SELLER WORKSPACE<br>Local demo · Your data stays in this browser</div>
 </aside>
@@ -121,6 +122,41 @@ button{cursor:pointer}.primary{background:var(--blue);color:white;border:0;borde
  </div>
  <div class="panel"><h2>Revenue by recorded sale</h2><div class="chartbars" id="chart"></div><div class="notice">The chart displays your latest six recorded sales. Add sample sales to explore the dashboard.</div></div>
 </section>
+
+<section class="section" id="insights">
+ <div class="panel" style="margin-bottom:14px;background:linear-gradient(120deg,#14243a,#263f70);color:#fff">
+  <div style="font-size:11px;letter-spacing:.12em;color:#b8c6df;font-weight:700">MARGINMATE INTELLIGENCE</div>
+  <h2 style="font-size:24px;margin:5px 0;color:#fff">AI Insights</h2>
+  <p style="color:#d3def1;margin:0">A clear read on your recorded products, stock and sales.</p>
+ </div>
+ <div class="cards">
+  <div class="card"><div class="metric-label">Highest estimated profit / unit</div><div class="metric" id="iTopProfit">—</div><div class="muted" id="iTopName"></div></div>
+  <div class="card"><div class="metric-label">Products needing attention</div><div class="metric" id="iAttention">0</div><div class="muted">Low or out of stock</div></div>
+  <div class="card"><div class="metric-label">Recorded sales revenue</div><div class="metric" id="iRevenue">$0.00</div><div class="muted">From your sales history</div></div>
+  <div class="card"><div class="metric-label">Estimated sales profit</div><div class="metric" id="iProfit">$0.00</div><div class="muted">Before other expenses</div></div>
+ </div>
+ <div class="split">
+  <div class="panel"><h2>1. Profit analysis</h2><div id="iProfitList" class="muted">Add products to see profit analysis.</div></div>
+  <div class="panel"><h2>2. Inventory alerts</h2><div id="iStockAlerts" class="muted">Add products to see stock alerts.</div></div>
+ </div>
+ <div class="panel" style="margin-top:14px"><h2>3. Sales trends</h2><div id="iSalesTrends" class="muted">Record sales to see trends.</div><div class="chartbars" id="iTrendChart"></div></div>
+ <div class="panel" style="margin-top:14px">
+  <h2>4. Ask MarginMate</h2>
+  <p class="muted">Ask questions about your own recorded products and sales.</p>
+  <div class="quick" style="margin-bottom:12px">
+   <button type="button" data-question="Which product has the highest profit?">Most profitable product<span>Compare profit per unit</span></button>
+   <button type="button" data-question="How much revenue have I made?">My total revenue<span>Summarize recorded sales</span></button>
+   <button type="button" data-question="Which products need restocking?">What needs restocking?<span>Review low stock</span></button>
+   <button type="button" data-question="Summarize my business">Summarize my business<span>Get a quick overview</span></button>
+  </div>
+  <form id="insightAskForm" style="display:flex;gap:8px;flex-wrap:wrap">
+   <input id="insightQuestion" aria-label="Ask MarginMate a question" placeholder="Ask about your products or sales…" style="flex:1;min-width:180px;padding:11px;border:1px solid #d7deea;border-radius:9px;font:inherit">
+   <button class="primary">Ask</button>
+  </form>
+  <div id="insightAnswer" class="notice" aria-live="polite">Your answers are calculated from the data in your MarginMate account. This first version uses built-in analysis, not a generative AI model.</div>
+ </div>
+</section>
+
 </main></div>
 <script>
 const SUPABASE_URL = "https://tjrsjludsqxedaarguvx.supabase.co";
@@ -207,12 +243,47 @@ async function persist(){
   catch(err){alert("Could not save to your account: "+err.message);try{await loadCloud();render();}catch(e){}}
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function go(page){document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===page));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));const titles={home:["Overview","A clearer view of your products and sales."],inventory:["Inventory","Add products and keep stock organized."],sales:["Sales","Record sales and follow your revenue."],calculator:["Profit calculator","Estimate the costs and profit of a product."],analytics:["Analytics","Review your recorded business activity."]};$("pageTitle").textContent=titles[page][0];$("pageSub").textContent=titles[page][1];render()}
+function go(page){document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===page));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));const titles={home:["Overview","A clearer view of your products and sales."],inventory:["Inventory","Add products and keep stock organized."],sales:["Sales","Record sales and follow your revenue."],calculator:["Profit calculator","Estimate the costs and profit of a product."],analytics:["Analytics","Review your recorded business activity."],insights:["AI Insights","Understand your recorded business performance."]};$("pageTitle").textContent=titles[page][0];$("pageSub").textContent=titles[page][1];render()}
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 function totals(){let revenue=state.sales.reduce((s,x)=>s+x.qty*x.price,0),profit=state.sales.reduce((s,x)=>s+x.qty*(x.price-x.cost),0),units=state.products.reduce((s,p)=>s+p.qty,0),stock=state.products.reduce((s,p)=>s+p.qty*p.cost,0),potential=state.products.reduce((s,p)=>s+p.qty*(p.price-p.cost),0);return{revenue,profit,units,stock,potential}}
+
+function renderInsights(){
+ const t=totals();
+ const ranked=state.products.map(p=>({...p,unitProfit:p.price-p.cost,margin:p.price>0?((p.price-p.cost)/p.price)*100:0})).sort((a,b)=>b.unitProfit-a.unitProfit);
+ const top=ranked[0];
+ $("iTopProfit").textContent=top?money(top.unitProfit):"—";
+ $("iTopName").textContent=top?top.name:"No products yet";
+ const low=state.products.filter(p=>p.qty<=3);
+ $("iAttention").textContent=low.length;
+ $("iRevenue").textContent=money(t.revenue);
+ $("iProfit").textContent=money(t.profit);
+ $("iProfitList").innerHTML=ranked.length?ranked.slice(0,5).map(p=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)"><span><b>${esc(p.name)}</b><br><small class="muted">${p.margin.toFixed(1)}% estimated margin</small></span><b>${money(p.unitProfit)} / unit</b></div>`).join(""):'Add products to see profit analysis.';
+ $("iStockAlerts").innerHTML=state.products.length?(low.length?low.map(p=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}</b><div class="muted">${p.qty===0?"Out of stock":p.qty+" units remaining"} · Review whether to restock.</div></div>`).join(""):'No products are at or below 3 units. Keep monitoring stock levels.'):'Add products to see stock alerts.';
+ const byDate={};state.sales.forEach(s=>{byDate[s.date]=(byDate[s.date]||0)+s.qty*s.price});
+ const dates=Object.keys(byDate).sort(),recent=dates.slice(-7),vals=recent.map(d=>byDate[d]),max=Math.max(1,...vals);
+ $("iSalesTrends").textContent=dates.length?`${state.sales.length} recorded sale entries across ${dates.length} dates. Revenue across your latest recorded dates is ${money(vals.reduce((a,b)=>a+b,0))}. This is recorded history, not a forecast.`:"No sales have been recorded yet.";
+ $("iTrendChart").innerHTML=recent.length?recent.map((d,i)=>`<div class="barwrap"><div class="bar" title="${money(vals[i])}" style="height:${Math.max(4,vals[i]/max*100)}%"></div><div class="barlabel">${esc(d.slice(5))}<br>${money(vals[i])}</div></div>`).join(""):'<div class="empty" style="width:100%">Record sales to build your trend chart.</div>';
+}
+function answerInsight(question){
+ const q=question.toLowerCase(),t=totals();
+ const ranked=state.products.map(p=>({...p,unitProfit:p.price-p.cost})).sort((a,b)=>b.unitProfit-a.unitProfit);
+ const low=state.products.filter(p=>p.qty<=3);
+ if(/most profitable|highest profit|profit per unit|best product/.test(q)){
+  if(!ranked.length)return "You haven't added any products yet. Add products with their cost and selling price to compare estimated profit per unit.";
+  const p=ranked[0];return `${p.name} currently has the highest estimated profit per unit at ${money(p.unitProfit)} (${money(p.price)} selling price minus ${money(p.cost)} cost). This estimate excludes other expenses and fees.`;
+ }
+ if(/revenue|sales total|made/.test(q))return `Your recorded sales revenue is ${money(t.revenue)} across ${state.sales.length} sale entries. This only includes sales entered in MarginMate.`;
+ if(/restock|stock|inventory|low/.test(q))return low.length?`These products have 3 or fewer units remaining: ${low.map(p=>`${p.name} (${p.qty})`).join(", ")}. Review demand before restocking.`:"No products currently have 3 or fewer units remaining.";
+ if(/summar|business|overview|profit/.test(q))return `You have ${state.products.length} products and ${t.units} units in stock. Recorded revenue is ${money(t.revenue)} and estimated gross profit on recorded sales is ${money(t.profit)}. ${low.length} products have 3 or fewer units remaining.`;
+ return "I can answer questions about highest product profit, total recorded revenue, low stock, and your business summary. Try one of the suggested questions above.";
+}
+$("insightAskForm").addEventListener("submit",e=>{e.preventDefault();const q=$("insightQuestion").value.trim();if(!q)return;$("insightAnswer").textContent=answerInsight(q);});
+document.querySelectorAll("[data-question]").forEach(b=>b.addEventListener("click",()=>{$("insightQuestion").value=b.dataset.question;$("insightAnswer").textContent=answerInsight(b.dataset.question);}));
+
 function render(){
- const t=totals();$("mProducts").textContent=state.products.length;$("mUnits").textContent=t.units;$("mRevenue").textContent=money(t.revenue);$("mProfit").textContent=money(t.profit);
+ const t=totals();
+ renderInsights();$("mProducts").textContent=state.products.length;$("mUnits").textContent=t.units;$("mRevenue").textContent=money(t.revenue);$("mProfit").textContent=money(t.profit);
  $("invValue").textContent=money(t.stock);$("invPotential").textContent=money(t.potential);$("salesRevenue").textContent=money(t.revenue);$("salesProfit").textContent=money(t.profit);
  $("aCount").textContent=state.sales.length;$("aUnits").textContent=state.sales.reduce((s,x)=>s+x.qty,0);$("aAverage").textContent=money(state.sales.length?t.revenue/state.sales.length:0);$("aStock").textContent=money(t.stock);
  $("productRows").innerHTML=state.products.length?state.products.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.sku||"—")}</td><td class="num">${money(p.cost)}</td><td class="num">${money(p.price)}</td><td class="num">${p.qty}</td><td><button class="secondary" data-edit="${p.id}">Edit</button> <button class="danger" data-del="${p.id}">Delete</button></td></tr>`).join(""):'<tr><td colspan="6" class="empty">No products yet. Add your first product above.</td></tr>';
