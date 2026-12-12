@@ -67,6 +67,7 @@ table{color:#e4ebf8}th{background:#17253a;color:#91a4c2}td,th{border-bottom:1px 
   <button data-page="sales">↗ &nbsp; Sales</button>
   <button data-page="calculator">⌗ &nbsp; Profit calculator</button>
   <button data-page="analytics">◫ &nbsp; Analytics</button>
+  <button data-page="monthly">▣ &nbsp; Monthly report</button>
   <button data-page="insights">✦ &nbsp; AI Insights</button>
  </nav>
  <div class="side-note">SELLER WORKSPACE<br>Local demo · Your data stays in this browser</div>
@@ -154,6 +155,28 @@ table{color:#e4ebf8}th{background:#17253a;color:#91a4c2}td,th{border-bottom:1px 
   <div class="card"><div class="metric-label">Current stock value</div><div class="metric" id="aStock">$0.00</div></div>
  </div>
  <div class="panel"><h2>Revenue by recorded sale</h2><div class="chartbars" id="chart"></div><div class="notice">The chart displays your latest six recorded sales. Add sample sales to explore the dashboard.</div></div>
+</section>
+
+
+<section class="section" id="monthly">
+ <div class="panel" style="margin-bottom:14px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+   <div><h2 style="margin-bottom:4px">Monthly business report</h2><div class="muted">A summary of sales recorded in the selected month.</div></div>
+   <div class="field"><label for="reportMonth">Report month</label><input id="reportMonth" type="month" style="padding:9px;border-radius:9px;border:1px solid var(--line);background:#0b1525;color:#edf3ff"></div>
+  </div>
+  <div class="notice">Figures are based only on sales entered in MarginMate. Gross profit excludes platform fees, shipping, taxes, refunds and other expenses.</div>
+ </div>
+ <div class="cards">
+  <div class="card"><div class="metric-label">Monthly revenue</div><div class="metric" id="rRevenue">$0.00</div><div class="muted" id="rRevenueCompare">No previous-month comparison</div></div>
+  <div class="card"><div class="metric-label">Estimated gross profit</div><div class="metric" id="rProfit">$0.00</div><div class="muted" id="rProfitCompare">No previous-month comparison</div></div>
+  <div class="card"><div class="metric-label">Units sold</div><div class="metric" id="rUnits">0</div></div>
+  <div class="card"><div class="metric-label">Sale entries</div><div class="metric" id="rSales">0</div></div>
+ </div>
+ <div class="split">
+  <div class="panel"><h2>Best-selling product</h2><div class="metric" id="rBestSeller">—</div><div class="muted" id="rBestSellerDetail">No sales recorded for this month.</div></div>
+  <div class="panel"><h2>Most profitable product</h2><div class="metric" id="rMostProfit">—</div><div class="muted" id="rMostProfitDetail">No sales recorded for this month.</div></div>
+ </div>
+ <div class="panel" style="margin-top:14px"><h2>Monthly product breakdown</h2><div class="tablewrap"><table><thead><tr><th>Product</th><th>Units sold</th><th>Revenue</th><th>Est. gross profit</th></tr></thead><tbody id="rProductRows"><tr><td colspan="4" class="empty">No sales for this month.</td></tr></tbody></table></div></div>
 </section>
 
 <section class="section" id="insights">
@@ -276,7 +299,7 @@ async function persist(){
   catch(err){alert("Could not save to your account: "+err.message);try{await loadCloud();render();}catch(e){}}
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function go(page){document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===page));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));const titles={home:["Overview","A clearer view of your products and sales."],inventory:["Inventory","Add products and keep stock organized."],sales:["Sales","Record sales and follow your revenue."],calculator:["Profit calculator","Estimate the costs and profit of a product."],analytics:["Analytics","Review your recorded business activity."],insights:["AI Insights","Understand your recorded business performance."]};$("pageTitle").textContent=titles[page][0];$("pageSub").textContent=titles[page][1];render()}
+function go(page){document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===page));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));const titles={home:["Overview","A clearer view of your products and sales."],inventory:["Inventory","Add products and keep stock organized."],sales:["Sales","Record sales and follow your revenue."],calculator:["Profit calculator","Estimate the costs and profit of a product."],analytics:["Analytics","Review your recorded business activity."],monthly:["Monthly report","Review revenue, profit and product performance by month."],insights:["AI Insights","Understand your recorded business performance."]};$("pageTitle").textContent=titles[page][0];$("pageSub").textContent=titles[page][1];render()}
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 function totals(){let revenue=state.sales.reduce((s,x)=>s+x.qty*x.price,0),profit=state.sales.reduce((s,x)=>s+x.qty*(x.price-x.cost),0),units=state.products.reduce((s,p)=>s+p.qty,0),stock=state.products.reduce((s,p)=>s+p.qty*p.cost,0),potential=state.products.reduce((s,p)=>s+p.qty*(p.price-p.cost),0);return{revenue,profit,units,stock,potential}}
@@ -314,9 +337,29 @@ function answerInsight(question){
 $("insightAskForm").addEventListener("submit",e=>{e.preventDefault();const q=$("insightQuestion").value.trim();if(!q)return;$("insightAnswer").textContent=answerInsight(q);});
 document.querySelectorAll("[data-question]").forEach(b=>b.addEventListener("click",()=>{$("insightQuestion").value=b.dataset.question;$("insightAnswer").textContent=answerInsight(b.dataset.question);}));
 
+function monthKey(date){return String(date||"").slice(0,7)}
+function shiftMonth(key,delta){const [y,m]=key.split("-").map(Number);const d=new Date(y,m-1+delta,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`}
+function renderMonthlyReport(){
+ const picker=$("reportMonth");if(!picker.value){picker.value=new Date().toISOString().slice(0,7)}
+ const selected=picker.value,previous=shiftMonth(selected,-1);
+ const currentSales=state.sales.filter(s=>monthKey(s.date)===selected);
+ const previousSales=state.sales.filter(s=>monthKey(s.date)===previous);
+ const summarize=list=>({revenue:list.reduce((a,s)=>a+s.qty*s.price,0),profit:list.reduce((a,s)=>a+s.qty*(s.price-s.cost),0),units:list.reduce((a,s)=>a+s.qty,0)});
+ const cur=summarize(currentSales),prev=summarize(previousSales);
+ const compare=(now,before)=>before===0?(now===0?"No change vs previous month":"No previous-month baseline"):`${now>=before?"↑":"↓"} ${Math.abs((now-before)/before*100).toFixed(1)}% vs previous month`;
+ $("rRevenue").textContent=money(cur.revenue);$("rProfit").textContent=money(cur.profit);$("rUnits").textContent=cur.units;$("rSales").textContent=currentSales.length;
+ $("rRevenueCompare").textContent=compare(cur.revenue,prev.revenue);$("rProfitCompare").textContent=compare(cur.profit,prev.profit);
+ const products={};currentSales.forEach(s=>{const k=s.name; if(!products[k])products[k]={name:k,units:0,revenue:0,profit:0};products[k].units+=s.qty;products[k].revenue+=s.qty*s.price;products[k].profit+=s.qty*(s.price-s.cost)});
+ const ranked=Object.values(products).sort((a,b)=>b.units-a.units),profitRanked=Object.values(products).sort((a,b)=>b.profit-a.profit);
+ $("rBestSeller").textContent=ranked[0]?.name||"—";$("rBestSellerDetail").textContent=ranked[0]?`${ranked[0].units} units sold · ${money(ranked[0].revenue)} revenue`:"No sales recorded for this month.";
+ $("rMostProfit").textContent=profitRanked[0]?.name||"—";$("rMostProfitDetail").textContent=profitRanked[0]?`${money(profitRanked[0].profit)} estimated gross profit`:"No sales recorded for this month.";
+ $("rProductRows").innerHTML=ranked.length?ranked.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td class="num">${p.units}</td><td class="num">${money(p.revenue)}</td><td class="num">${money(p.profit)}</td></tr>`).join(""):'<tr><td colspan="4" class="empty">No sales for this month.</td></tr>';
+}
+$("reportMonth").addEventListener("change",renderMonthlyReport);
+
 function render(){
  const t=totals();
- renderInsights();$("mProducts").textContent=state.products.length;$("mUnits").textContent=t.units;$("mRevenue").textContent=money(t.revenue);$("mProfit").textContent=money(t.profit);
+ renderMonthlyReport();renderInsights();$("mProducts").textContent=state.products.length;$("mUnits").textContent=t.units;$("mRevenue").textContent=money(t.revenue);$("mProfit").textContent=money(t.profit);
  $("invValue").textContent=money(t.stock);$("invPotential").textContent=money(t.potential);$("salesRevenue").textContent=money(t.revenue);$("salesProfit").textContent=money(t.profit);
  $("aCount").textContent=state.sales.length;$("aUnits").textContent=state.sales.reduce((s,x)=>s+x.qty,0);$("aAverage").textContent=money(state.sales.length?t.revenue/state.sales.length:0);$("aStock").textContent=money(t.stock);
  $("productRows").innerHTML=state.products.length?state.products.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.sku||"—")}</td><td class="num">${money(p.cost)}</td><td class="num">${money(p.price)}</td><td class="num">${p.qty}</td><td><button class="secondary" data-edit="${p.id}">Edit</button> <button class="danger" data-del="${p.id}">Delete</button></td></tr>`).join(""):'<tr><td colspan="6" class="empty">No products yet. Add your first product above.</td></tr>';
