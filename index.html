@@ -68,6 +68,7 @@ table{color:#e4ebf8}th{background:#17253a;color:#91a4c2}td,th{border-bottom:1px 
   <button data-page="calculator">⌗ &nbsp; Profit calculator</button>
   <button data-page="analytics">◫ &nbsp; Analytics</button>
   <button data-page="monthly">▣ &nbsp; Monthly report</button>
+  <button data-page="export">⇩ &nbsp; Export data</button>
   <button data-page="insights">✦ &nbsp; AI Insights</button>
  </nav>
  <div class="side-note">SELLER WORKSPACE<br>Local demo · Your data stays in this browser</div>
@@ -184,6 +185,32 @@ table{color:#e4ebf8}th{background:#17253a;color:#91a4c2}td,th{border-bottom:1px 
   <div class="panel"><h2>Most profitable product</h2><div class="metric" id="rMostProfit">—</div><div class="muted" id="rMostProfitDetail">No sales recorded for this month.</div></div>
  </div>
  <div class="panel" style="margin-top:14px"><h2>Monthly product breakdown</h2><div class="tablewrap"><table><thead><tr><th>Product</th><th>Units sold</th><th>Revenue</th><th>Est. gross profit</th></tr></thead><tbody id="rProductRows"><tr><td colspan="4" class="empty">No sales for this month.</td></tr></tbody></table></div></div>
+</section>
+
+
+<section class="section" id="export">
+ <div class="panel" style="margin-bottom:14px">
+  <h2>Export your business data</h2>
+  <div class="muted">Download a CSV file that you can open in Excel, Google Sheets, or another spreadsheet app.</div>
+ </div>
+ <div class="cards">
+  <div class="card">
+   <div class="metric-label">INVENTORY</div><h2 style="margin:8px 0">Products & stock</h2>
+   <div class="muted">Product names, SKUs, costs, sale prices, quantities, and stock value.</div>
+   <div class="actions"><button class="primary" id="exportInventory">Download inventory CSV</button></div>
+  </div>
+  <div class="card">
+   <div class="metric-label">SALES</div><h2 style="margin:8px 0">Sales history</h2>
+   <div class="muted">Sale dates, products, quantities, unit prices, costs, revenue, and gross profit.</div>
+   <div class="actions"><button class="primary" id="exportSales">Download sales CSV</button></div>
+  </div>
+  <div class="card">
+   <div class="metric-label">REPORTING</div><h2 style="margin:8px 0">Monthly summaries</h2>
+   <div class="muted">Monthly revenue, gross profit, units sold, and number of sale entries.</div>
+   <div class="actions"><button class="primary" id="exportMonthly">Download monthly CSV</button></div>
+  </div>
+ </div>
+ <div class="notice" id="exportStatus" role="status" aria-live="polite">Exports include only the data loaded in your signed-in MarginMate account.</div>
 </section>
 
 <section class="section" id="insights">
@@ -395,6 +422,41 @@ function renderSalesGraph(){
  document.querySelectorAll("[data-sales-period]").forEach(b=>{const active=b.dataset.salesPeriod===salesGraphPeriod;b.style.background=active?"#29466f":"";b.style.borderColor=active?"#6b98e8":"";b.style.color=active?"#ffffff":""});
 }
 document.querySelectorAll("[data-sales-period]").forEach(b=>b.addEventListener("click",()=>{salesGraphPeriod=b.dataset.salesPeriod;renderSalesGraph()}));
+
+
+function csvCell(value){
+ const text=String(value??"");
+ return '"'+text.replace(/"/g,'""')+'"';
+}
+function downloadCSV(filename,headers,rows){
+ const csv=[headers,...rows].map(row=>row.map(csvCell).join(",")).join("\r\n");
+ const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $("exportStatus").textContent=`Downloaded ${filename}.`;
+}
+$("exportInventory").addEventListener("click",()=>{
+ const rows=state.products.map(p=>[p.name,p.sku,p.cost,p.price,p.qty,p.qty*p.cost,p.qty*p.price,p.price-p.cost]);
+ downloadCSV("marginmate-inventory.csv",["Product","SKU","Unit Cost","Sale Price","Quantity","Stock Cost Value","Potential Sales Value","Profit Per Unit"],rows);
+});
+$("exportSales").addEventListener("click",()=>{
+ const rows=state.sales.map(s=>[s.date,s.name,s.qty,s.price,s.cost,s.qty*s.price,s.qty*(s.price-s.cost)]);
+ downloadCSV("marginmate-sales-history.csv",["Sale Date","Product","Quantity","Unit Sale Price","Unit Cost","Revenue","Gross Profit"],rows);
+});
+$("exportMonthly").addEventListener("click",()=>{
+ const months={};
+ state.sales.forEach(s=>{
+  const month=(s.date||"").slice(0,7);if(!month)return;
+  if(!months[month])months[month]={revenue:0,profit:0,units:0,entries:0};
+  months[month].revenue+=s.qty*s.price;
+  months[month].profit+=s.qty*(s.price-s.cost);
+  months[month].units+=s.qty;months[month].entries+=1;
+ });
+ const rows=Object.keys(months).sort().map(month=>[month,months[month].revenue,months[month].profit,months[month].units,months[month].entries]);
+ downloadCSV("marginmate-monthly-summary.csv",["Month","Revenue","Gross Profit","Units Sold","Sale Entries"],rows);
+});
 
 function render(){
  const t=totals();
