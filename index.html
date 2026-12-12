@@ -459,8 +459,6 @@ function renderSalesGraph(){
  $("salesProfitCaption").textContent=rows.length?`Blue = revenue; green = gross profit. Red indicates a loss. Values above each pair show revenue first, then gross profit.`:"Gross profit is calculated as revenue minus recorded product cost.";
  document.querySelectorAll("[data-sales-period]").forEach(b=>{const active=b.dataset.salesPeriod===salesGraphPeriod;b.style.background=active?"#29466f":"";b.style.borderColor=active?"#6b98e8":"";b.style.color=active?"#ffffff":""});
 }
-document.querySelectorAll("[data-sales-period]").forEach(b=>{const active=b.dataset.salesPeriod===salesGraphPeriod;b.style.background=active?"#29466f":"";b.style.borderColor=active?"#6b98e8":"";b.style.color=active?"#ffffff":""});
-}
 document.querySelectorAll("[data-sales-period]").forEach(b=>b.addEventListener("click",()=>{salesGraphPeriod=b.dataset.salesPeriod;renderSalesGraph()}));
 
 
