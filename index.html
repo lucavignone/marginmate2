@@ -107,6 +107,46 @@ button {
   transition: all 0.2s ease;
 }
 
+/* MarginMate chart upgrade */
+.home-revenue-chart,
+.sales-profit-chart {
+  border-radius: 14px;
+  padding: 18px;
+  background: linear-gradient(145deg, #14243a, #0d192b);
+  border: 1px solid rgba(130, 175, 255, 0.22);
+}
+
+.home-revenue-chart .trend-bar,
+.sales-profit-bar {
+  border-radius: 7px 7px 2px 2px;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.home-revenue-chart .trend-bar:hover,
+.sales-profit-bar:hover {
+  filter: brightness(1.2);
+}
+
+.sales-profit-group {
+  padding: 8px;
+  border-radius: 10px;
+}
+
+.sales-profit-label,
+.sales-profit-values {
+  line-height: 1.5;
+}
+
+.sales-profit-values {
+  font-weight: 600;
+}
+
+.sales-profit-chart,
+.home-revenue-chart {
+  min-width: 0;
+  overflow: hidden;
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
