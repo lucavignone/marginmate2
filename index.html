@@ -38,6 +38,17 @@ table{color:#e4ebf8}th{background:#17253a;color:#91a4c2}td,th{border-bottom:1px 
 #home .cards .card:nth-child(4) .metric{color:#35c995}
 #home .panel h2{letter-spacing:-.02em}
 
+
+.sales-profit-chart{display:flex;align-items:flex-end;gap:12px;min-height:190px;padding:18px 4px 0;border-bottom:1px solid #34435c;overflow-x:auto}
+.sales-profit-group{flex:1;min-width:42px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:165px;gap:7px}
+.sales-profit-bars{display:flex;align-items:flex-end;justify-content:center;gap:5px;width:100%;height:125px}
+.sales-profit-bar{width:min(30px,42%);min-width:10px;border-radius:5px 5px 0 0;min-height:3px}
+.sales-profit-bar.revenue{background:linear-gradient(180deg,#8eaeff,#527fe6)}
+.sales-profit-bar.profit{background:linear-gradient(180deg,#58e0b0,#239b76)}
+.sales-profit-bar.loss{background:linear-gradient(180deg,#ff9a9f,#d84d5c)}
+.sales-profit-label{font-size:10px;color:var(--muted);white-space:nowrap}
+.sales-profit-values{font-size:9px;color:var(--muted);white-space:nowrap}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -105,6 +116,17 @@ table{color:#e4ebf8}th{background:#17253a;color:#91a4c2}td,th{border-bottom:1px 
   </div>
   <div id="homeRevenueChart" class="home-revenue-chart"><div class="empty">Your sales graph will appear after you record sales.</div></div>
   <div class="muted" id="salesGraphCaption" style="font-size:11px;margin-top:8px">Showing recorded sales revenue.</div>
+ </div>
+ <div class="panel" style="margin-top:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+   <div><h2 style="margin-bottom:4px">Sales vs. profit</h2><div class="muted">Compare revenue with gross profit for the same periods</div></div>
+   <div class="actions" style="margin-top:0;gap:12px">
+    <span class="muted" style="font-size:11px"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#6f96ff;margin-right:5px"></span>Revenue</span>
+    <span class="muted" style="font-size:11px"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#35c995;margin-right:5px"></span>Gross profit</span>
+   </div>
+  </div>
+  <div id="salesProfitChart" class="sales-profit-chart"><div class="empty">Your comparison graph will appear after you record sales.</div></div>
+  <div class="muted" id="salesProfitCaption" style="font-size:11px;margin-top:8px">Gross profit is calculated as revenue minus recorded product cost.</div>
  </div>
 </section>
 
@@ -395,7 +417,6 @@ $("reportMonth").addEventListener("change",renderMonthlyReport);
 let salesGraphPeriod="day";
 function renderSalesGraph(){
  const groups={};
- const now=new Date();
  const parseDate=value=>{const d=new Date(value+"T12:00:00");return Number.isNaN(d.getTime())?null:d};
  state.sales.forEach(s=>{
   const d=parseDate(s.date); if(!d)return;
@@ -409,17 +430,29 @@ function renderSalesGraph(){
   }else{
    key=String(d.getFullYear());label=key;sort=key;
   }
-  if(!groups[key])groups[key]={label,sort,revenue:0,count:0,units:0};
-  groups[key].revenue+=s.qty*s.price;groups[key].count+=1;groups[key].units+=s.qty;
+  if(!groups[key])groups[key]={label,sort,revenue:0,profit:0,count:0,units:0};
+  groups[key].revenue+=s.qty*s.price;
+  groups[key].profit+=s.qty*(s.price-s.cost);
+  groups[key].count+=1;groups[key].units+=s.qty;
  });
  const rows=Object.values(groups).sort((a,b)=>a.sort.localeCompare(b.sort)).slice(-8);
  const total=rows.reduce((sum,r)=>sum+r.revenue,0);
  $("salesGraphTotal").textContent=money(total)+" in shown period";
  const max=Math.max(1,...rows.map(r=>r.revenue));
  $("homeRevenueChart").innerHTML=rows.length?rows.map(r=>`<div class="trend-col"><div class="trend-value">${money(r.revenue)}</div><div class="trend-bar" title="${r.count} sales · ${r.units} units" style="height:${Math.max(5,(r.revenue/max)*100)}%"></div><div class="trend-date">${esc(r.label)}</div></div>`).join(""):'<div class="empty">Your sales graph will appear after you record sales.</div>';
+ const profitMax=Math.max(1,...rows.flatMap(r=>[r.revenue,Math.abs(r.profit)]));
+ $("salesProfitChart").innerHTML=rows.length?rows.map(r=>{
+  const revenueHeight=Math.max(3,(r.revenue/profitMax)*112);
+  const profitHeight=Math.max(3,(Math.abs(r.profit)/profitMax)*112);
+  const profitClass=r.profit<0?"loss":"profit";
+  return `<div class="sales-profit-group"><div class="sales-profit-values">${money(r.revenue)}<br>${money(r.profit)}</div><div class="sales-profit-bars"><div class="sales-profit-bar revenue" style="height:${revenueHeight}px" title="Revenue: ${money(r.revenue)}"></div><div class="sales-profit-bar ${profitClass}" style="height:${profitHeight}px" title="Gross profit: ${money(r.profit)}"></div></div><div class="sales-profit-label">${esc(r.label)}</div></div>`;
+ }).join(""):'<div class="empty">Your comparison graph will appear after you record sales.</div>';
  const names={day:"daily",week:"weekly",month:"monthly",year:"yearly"};
  $("salesGraphCaption").textContent=rows.length?`Showing ${names[salesGraphPeriod]} revenue across the latest ${rows.length} ${salesGraphPeriod==="day"?"sale dates":salesGraphPeriod==="week"?"weeks":salesGraphPeriod==="month"?"months":"years"}. Hover over a bar to see sale count and units.`:"Record a sale to start building your graph.";
+ $("salesProfitCaption").textContent=rows.length?`Blue = revenue; green = gross profit. Red indicates a loss. Values above each pair show revenue first, then gross profit.`:"Gross profit is calculated as revenue minus recorded product cost.";
  document.querySelectorAll("[data-sales-period]").forEach(b=>{const active=b.dataset.salesPeriod===salesGraphPeriod;b.style.background=active?"#29466f":"";b.style.borderColor=active?"#6b98e8":"";b.style.color=active?"#ffffff":""});
+}
+document.querySelectorAll("[data-sales-period]").forEach(b=>{const active=b.dataset.salesPeriod===salesGraphPeriod;b.style.background=active?"#29466f":"";b.style.borderColor=active?"#6b98e8":"";b.style.color=active?"#ffffff":""});
 }
 document.querySelectorAll("[data-sales-period]").forEach(b=>b.addEventListener("click",()=>{salesGraphPeriod=b.dataset.salesPeriod;renderSalesGraph()}));
 
