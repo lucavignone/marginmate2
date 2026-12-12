@@ -516,7 +516,27 @@ $("productRows").addEventListener("click",async e=>{const ed=e.target.closest("[
 $("pCancel").addEventListener("click",()=>{editingId=null;$("invForm").reset();$("invFormTitle").textContent="Add a product";$("pSave").textContent="Add product";$("pCancel").classList.add("hidden")});
 $("sProduct").addEventListener("change",()=>{const p=state.products.find(x=>x.id===$("sProduct").value);if(p)$("sPrice").value=p.price});
 $("saleForm").addEventListener("submit",async e=>{e.preventDefault();const p=state.products.find(x=>x.id===$("sProduct").value),qty=Number($("sQty").value),price=Number($("sPrice").value);if(!p)return alert("Choose a product.");if(!Number.isInteger(qty)||qty<1||qty>p.qty)return alert("Quantity must be at least 1 and no more than current stock.");if(!Number.isFinite(price)||price<0)return alert("Enter a valid sale price.");state.sales.push({id:uid(),productId:p.id,name:p.name,qty,price,cost:p.cost,date:$("sDate").value});p.qty-=qty;$("saleForm").reset();$("sDate").value=new Date().toISOString().slice(0,10);$("sQty").value=1;render();await persist()});
-$("saleRows").addEventListener("click",async e=>{const b=e.target.closest("[data-unsale]");if(!b)return;const s=state.sales.find(x=>x.id===b.dataset.unsale);if(s&&confirm("Delete this sale? Stock will not automatically be restored; adjust inventory if needed.")){state.sales=state.sales.filter(x=>x.id!==s.id);render();await persist()}});
+$("saleRows").addEventListener("click", async e => {
+  const b = e.target.closest("[data-unsale]");
+  if (!b) return;
+
+  const s = state.sales.find(x => x.id === b.dataset.unsale);
+  if (!s) return;
+
+  const product = state.products.find(p => p.id === s.productId);
+
+  if (!product) {
+    alert("Original product not found. Sale was not deleted.");
+    return;
+  }
+
+  if (confirm("Delete this sale? The sold quantity will be returned to inventory.")) {
+    product.qty += Number(s.qty);
+    state.sales = state.sales.filter(x => x.id !== s.id);
+    render();
+    await persist();
+  }
+});
 ["cPrice","cCost","cPack","cShip","cFee","cOther"].forEach(x=>$(x).addEventListener("input",calc));
 function calc(){const price=+$("cPrice").value||0,cost=+$("cCost").value||0,pack=+$("cPack").value||0,ship=+$("cShip").value||0,fee=Math.min(100,+$("cFee").value||0),other=+$("cOther").value||0;const total=cost+pack+ship+other+price*fee/100,profit=price-total,margin=price?profit/price*100:0,be=fee<100?(cost+pack+ship+other)/(1-fee/100):NaN;$("cProfit").textContent=money(profit);$("cProfit").style.color=profit>=0?"#70e0ae":"#ff9b9b";$("cMargin").textContent=margin.toFixed(1)+"% margin";$("cTotal").textContent=money(total);$("cBreak").textContent=Number.isFinite(be)?money(be):"N/A"}
 $("sDate").value=new Date().toISOString().slice(0,10);
