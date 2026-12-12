@@ -273,7 +273,14 @@ table{color:#e4ebf8}th{background:#17253a;color:#91a4c2}td,th{border-bottom:1px 
 <script>
 const SUPABASE_URL = "https://tjrsjludsqxedaarguvx.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_pPxSQg6gpZdHdkk1cPdJ5g_qQLMdugE";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: {
+    storage: window.localStorage,
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  }
+});
 
 const $=id=>document.getElementById(id), money=n=>"$"+(Number(n)||0).toFixed(2);
 let state={products:[],sales:[]}, editingId=null, currentUser=null, isSignup=false;
@@ -515,7 +522,19 @@ $("saleRows").addEventListener("click",async e=>{const b=e.target.closest("[data
 ["cPrice","cCost","cPack","cShip","cFee","cOther"].forEach(x=>$(x).addEventListener("input",calc));
 function calc(){const price=+$("cPrice").value||0,cost=+$("cCost").value||0,pack=+$("cPack").value||0,ship=+$("cShip").value||0,fee=Math.min(100,+$("cFee").value||0),other=+$("cOther").value||0;const total=cost+pack+ship+other+price*fee/100,profit=price-total,margin=price?profit/price*100:0,be=fee<100?(cost+pack+ship+other)/(1-fee/100):NaN;$("cProfit").textContent=money(profit);$("cProfit").style.color=profit>=0?"#70e0ae":"#ff9b9b";$("cMargin").textContent=margin.toFixed(1)+"% margin";$("cTotal").textContent=money(total);$("cBreak").textContent=Number.isFinite(be)?money(be):"N/A"}
 $("sDate").value=new Date().toISOString().slice(0,10);
-db.auth.getSession().then(({data})=>{if(data.session)enterApp(data.session.user);});
+// Restore the saved login when the page reloads. Supabase emits INITIAL_SESSION
+// after reading its persisted session from browser storage.
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "INITIAL_SESSION" && session && session.user) {
+    enterApp(session.user);
+  }
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
+    state = {products:[], sales:[]};
+    $("mainApp").style.display = "none";
+    $("authScreen").style.display = "grid";
+  }
+});
 </script>
 </body>
 </html>
