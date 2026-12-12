@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MarginMate — Seller Dashboard</title>
+<style>
+:root{--navy:#14243a;--blue:#3157d5;--ink:#172033;--muted:#64748b;--line:#e4e9f2;--bg:#f4f6fb;--green:#13845b;--red:#b93838}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.app{min-height:100vh;display:grid;grid-template-columns:225px 1fr}.side{background:var(--navy);color:#fff;padding:23px 14px;display:flex;flex-direction:column}.brand{font-size:23px;font-weight:850;letter-spacing:-.8px;padding:0 10px 24px}.brand span{color:#8da7ff}.side small{color:#aab7ce;text-transform:uppercase;letter-spacing:.12em;font-size:10px;padding:0 11px 8px}.nav{display:grid;gap:5px}.nav button{background:transparent;color:#dbe4f4;text-align:left;padding:11px;border-radius:9px;font:600 13px system-ui;border:0;cursor:pointer}.nav button.active,.nav button:hover{background:#263b5b;color:#fff}.side-note{margin-top:auto;color:#aab7ce;font-size:11px;padding:16px 10px 0}.main{padding:28px clamp(16px,3vw,38px);max-width:1450px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}.eyebrow{color:var(--muted);font-size:12px}.top h1{font-size:27px;letter-spacing:-.7px;margin:2px 0}.pill{border:1px solid var(--line);background:#fff;border-radius:30px;padding:7px 11px;color:var(--muted);font-size:11px}
+h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 6px 22px #17203308}.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:25px;font-weight:830;letter-spacing:-.6px;margin-top:4px;font-variant-numeric:tabular-nums}.split{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.quick button{background:#f4f7fc;border:1px solid var(--line);padding:14px;text-align:left;border-radius:11px;color:var(--ink);font-weight:700;cursor:pointer}.quick span{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:3px}
+button{cursor:pointer}.primary{background:var(--blue);color:white;border:0;border-radius:9px;padding:10px 13px;font-weight:700}.secondary{background:#edf1fa;color:#243454;border:0;border-radius:9px;padding:9px 12px;font-weight:700}.danger{background:#fff0f0;color:var(--red);border:0;border-radius:8px;padding:7px 9px;font-weight:650}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}.field input,.field select{width:100%;padding:10px;border:1px solid #d7deea;border-radius:9px;font:inherit;background:white;color:var(--ink)}.field.full{grid-column:1/-1}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px;font-size:12px}th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.05em;background:#f7f9fc}td,th{padding:10px 9px;border-bottom:1px solid var(--line)}td.num{text-align:right;font-variant-numeric:tabular-nums}.empty{text-align:center;color:var(--muted);padding:25px}.notice{font-size:11px;color:var(--muted);background:#f4f7fc;padding:11px;border-radius:9px;margin-top:12px}.resultbox{background:var(--navy);color:#fff;border-radius:13px;padding:17px;margin-top:14px}.resultbox .big{font-size:31px;font-weight:850}.resultbox .muted{color:#b8c6df}.section{display:none}.section.active{display:block}.hidden{display:none!important}.chartbars{display:flex;align-items:end;gap:9px;height:145px;padding:12px 4px 0;border-bottom:1px solid var(--line)}.barwrap{flex:1;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:end;gap:5px}.bar{background:#7790eb;border-radius:6px 6px 0 0;min-height:2px}.barlabel{font-size:10px;color:var(--muted)}.mobilehead{display:none}
+@media(max-width:850px){.app{grid-template-columns:1fr}.side{padding:12px 14px}.brand{padding:0 5px 10px}.side small,.side-note{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px}.main{padding:20px 14px}.cards{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}}
+@media(max-width:500px){.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.metric{font-size:21px}.top h1{font-size:23px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="authScreen" style="position:fixed;inset:0;z-index:1000;background:#f4f6fb;display:grid;place-items:center;padding:20px">
+ <div class="panel" style="width:min(420px,100%);padding:26px">
+  <div class="brand" style="color:#14243a;padding:0 0 8px">Margin<span style="color:#3157d5">Mate</span></div>
+  <h1 id="authTitle" style="margin:0 0 6px">Welcome back</h1>
+  <p id="authHelp" class="muted">Sign in to your seller workspace.</p>
+  <form id="authForm">
+   <div class="field" style="margin:12px 0"><label>Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+   <div class="field" style="margin:12px 0"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></div>
+   <button class="primary" id="authSubmit" style="width:100%;margin-top:8px">Sign in</button>
+  </form>
+  <p id="authMessage" role="status" style="font-size:13px;margin:12px 0 0"></p>
+  <button id="authToggle" class="secondary" style="width:100%;margin-top:14px">Create an account</button>
+  <p class="muted" style="font-size:11px;margin-top:16px">Use an email address you control. Never share your password.</p>
+ </div>
+</div>
+<div class="app" id="mainApp" style="display:none">
+<aside class="side">
+ <div class="brand">Margin<span>Mate</span></div>
+ <small>Workspace</small>
+ <nav class="nav">
+  <button class="active" data-page="home">▦ &nbsp; Overview</button>
+  <button data-page="inventory">▤ &nbsp; Inventory</button>
+  <button data-page="sales">↗ &nbsp; Sales</button>
+  <button data-page="calculator">⌗ &nbsp; Profit calculator</button>
+  <button data-page="analytics">◫ &nbsp; Analytics</button>
+ </nav>
+ <div class="side-note">SELLER WORKSPACE<br>Local demo · Your data stays in this browser</div>
+</aside>
+<main class="main">
+ <header class="top"><div><div class="eyebrow">YOUR SELLER WORKSPACE</div><h1 id="pageTitle">Overview</h1><div class="muted" id="pageSub">A clearer view of your products and sales.</div></div><div style="display:flex;align-items:center;gap:8px"><div class="pill" id="accountEmail">SIGNED IN</div><button class="secondary" id="signOutBtn">Sign out</button></div></header>
+
+<section class="section active" id="home">
+ <div class="cards">
+  <div class="card"><div class="metric-label">Products listed</div><div class="metric" id="mProducts">0</div></div>
+  <div class="card"><div class="metric-label">Units in stock</div><div class="metric" id="mUnits">0</div></div>
+  <div class="card"><div class="metric-label">Recorded revenue</div><div class="metric" id="mRevenue">$0.00</div></div>
+  <div class="card"><div class="metric-label">Estimated sales profit</div><div class="metric" id="mProfit">$0.00</div></div>
+ </div>
+ <div class="split">
+  <div class="panel"><h2>Recent sales</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Product</th><th>Qty</th><th>Revenue</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+  <div class="panel"><h2>Quick actions</h2><div class="quick">
+   <button data-go="inventory">＋ Add a product<span>Track new stock</span></button>
+   <button data-go="sales">＋ Record a sale<span>Update sales totals</span></button>
+   <button data-go="calculator">⌗ Calculate profit<span>Check a price</span></button>
+   <button data-go="analytics">◫ View analytics<span>Review your numbers</span></button>
+  </div><div class="notice">Start by adding a product in Inventory. Then record a sale to see your dashboard update.</div></div>
+ </div>
+</section>
+
+<section class="section" id="inventory">
+ <div class="split">
+  <div class="panel"><h2 id="invFormTitle">Add a product</h2>
+   <form id="invForm"><div class="formgrid">
+    <div class="field full"><label>Product name</label><input id="pName" required maxlength="70" placeholder="e.g. Blue hoodie"></div>
+    <div class="field"><label>SKU (optional)</label><input id="pSku" maxlength="30" placeholder="HD-001"></div>
+    <div class="field"><label>Quantity in stock</label><input id="pQty" type="number" min="0" step="1" required placeholder="10"></div>
+    <div class="field"><label>Cost per unit ($)</label><input id="pCost" type="number" min="0" step=".01" required placeholder="8.00"></div>
+    <div class="field"><label>Selling price ($)</label><input id="pPrice" type="number" min="0" step=".01" required placeholder="19.99"></div>
+   </div><div class="actions"><button class="primary" id="pSave">Add product</button><button class="secondary hidden" id="pCancel" type="button">Cancel</button></div></form>
+   <div class="notice">Inventory value uses cost × quantity. Potential gross profit assumes all remaining units sell at the listed price.</div>
+  </div>
+  <div class="panel"><h2>Inventory summary</h2><div class="rowline"><div class="metric-label">Inventory cost value</div><div class="metric" id="invValue">$0.00</div></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><div class="metric-label">Potential gross profit on current stock</div><div class="metric" id="invPotential">$0.00</div><p class="muted" style="font-size:12px">These estimates exclude platform fees, shipping, taxes, discounts and returns.</p></div>
+ </div>
+ <div class="panel" style="margin-top:14px"><h2>Your products</h2><div class="tablewrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Cost</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+</section>
+
+<section class="section" id="sales">
+ <div class="split">
+  <div class="panel"><h2>Record a sale</h2><form id="saleForm">
+   <div class="field"><label>Product</label><select id="sProduct" required><option value="">Choose a product</option></select></div>
+   <div class="formgrid">
+    <div class="field"><label>Quantity sold</label><input id="sQty" type="number" min="1" step="1" value="1" required></div>
+    <div class="field"><label>Sale price per unit ($)</label><input id="sPrice" type="number" min="0" step=".01" required></div>
+    <div class="field"><label>Date</label><input id="sDate" type="date" required></div>
+   </div>
+   <div class="actions"><button class="primary">Save sale</button></div>
+  </form><div class="notice">Recording a sale reduces the product's stock quantity automatically. This demo doesn't connect to a marketplace or bank account.</div></div>
+  <div class="panel"><h2>Sales totals</h2><div class="metric-label">Total recorded revenue</div><div class="metric" id="salesRevenue">$0.00</div><hr style="border:0;border-top:1px solid var(--line);margin:15px 0"><div class="metric-label">Estimated gross profit</div><div class="metric" id="salesProfit">$0.00</div></div>
+ </div>
+ <div class="panel" style="margin-top:14px"><h2>Sales history</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Product</th><th>Qty</th><th>Sale price</th><th>Revenue</th><th>Est. profit</th><th></th></tr></thead><tbody id="saleRows"></tbody></table></div></div>
+</section>
+
+<section class="section" id="calculator">
+ <div class="split">
+  <div class="panel"><h2>Check a product's profit</h2><div class="formgrid">
+   <div class="field"><label>Selling price ($)</label><input id="cPrice" type="number" min="0" step=".01" value="24.99"></div>
+   <div class="field"><label>Product cost ($)</label><input id="cCost" type="number" min="0" step=".01" value="7.50"></div>
+   <div class="field"><label>Packaging ($)</label><input id="cPack" type="number" min="0" step=".01" value="0.75"></div>
+   <div class="field"><label>Shipping you pay ($)</label><input id="cShip" type="number" min="0" step=".01" value="4.50"></div>
+   <div class="field"><label>Fees (%)</label><input id="cFee" type="number" min="0" max="100" step=".1" value="5"></div>
+   <div class="field"><label>Other cost ($)</label><input id="cOther" type="number" min="0" step=".01" value="0"></div>
+  </div></div>
+  <div class="panel"><h2>Estimated result</h2><div class="resultbox"><div class="muted">PROFIT PER SALE</div><div class="big" id="cProfit">$10.99</div><div class="muted" id="cMargin">44.0% margin</div></div><div class="rowline" style="margin-top:12px"><div class="muted">Estimated total costs</div><strong id="cTotal">$14.00</strong></div><hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><div class="muted">Break-even selling price</div><div class="metric" id="cBreak">$13.42</div></div>
+ </div>
+</section>
+
+<section class="section" id="analytics">
+ <div class="cards">
+  <div class="card"><div class="metric-label">Total sales</div><div class="metric" id="aCount">0</div></div>
+  <div class="card"><div class="metric-label">Units sold</div><div class="metric" id="aUnits">0</div></div>
+  <div class="card"><div class="metric-label">Average sale value</div><div class="metric" id="aAverage">$0.00</div></div>
+  <div class="card"><div class="metric-label">Current stock value</div><div class="metric" id="aStock">$0.00</div></div>
+ </div>
+ <div class="panel"><h2>Revenue by recorded sale</h2><div class="chartbars" id="chart"></div><div class="notice">The chart displays your latest six recorded sales. Add sample sales to explore the dashboard.</div></div>
+</section>
+</main></div>
+<script>
+const SUPABASE_URL = "https://tjrsjludsqxedaarguvx.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_pPxSQg6gpZdHdkk1cPdJ5g_qQLMdugE";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const $=id=>document.getElementById(id), money=n=>"$"+(Number(n)||0).toFixed(2);
+let state={products:[],sales:[]}, editingId=null, currentUser=null, isSignup=false;
+
+function authMessage(message, error=false){
+  $("authMessage").textContent=message;
+  $("authMessage").style.color=error?"#b93838":"#13845b";
+}
+$("authToggle").addEventListener("click",()=>{
+  isSignup=!isSignup;
+  $("authTitle").textContent=isSignup?"Create your account":"Welcome back";
+  $("authHelp").textContent=isSignup?"Create an account for your seller workspace.":"Sign in to your seller workspace.";
+  $("authSubmit").textContent=isSignup?"Create account":"Sign in";
+  $("authToggle").textContent=isSignup?"I already have an account":"Create an account";
+  $("authPassword").setAttribute("autocomplete",isSignup?"new-password":"current-password");
+  authMessage("");
+});
+$("authForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const email=$("authEmail").value.trim(), password=$("authPassword").value;
+  $("authSubmit").disabled=true; authMessage(isSignup?"Creating your account…":"Signing in…");
+  try{
+    if(isSignup){
+      const {data,error}=await db.auth.signUp({email,password});
+      if(error) throw error;
+      if(data.session){await enterApp(data.user);}
+      else authMessage("Account created. Check your email for a confirmation link, then return here and sign in.");
+    }else{
+      const {data,error}=await db.auth.signInWithPassword({email,password});
+      if(error) throw error;
+      await enterApp(data.user);
+    }
+  }catch(err){authMessage(err.message||"Something went wrong. Please try again.",true);}
+  finally{$("authSubmit").disabled=false;}
+});
+$("signOutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  currentUser=null; state={products:[],sales:[]};
+  $("mainApp").style.display="none"; $("authScreen").style.display="grid";
+  authMessage("You have signed out.");
+});
+
+async function enterApp(user){
+  currentUser=user;
+  $("authScreen").style.display="none"; $("mainApp").style.display="grid";
+  $("accountEmail").textContent=user.email||"SIGNED IN";
+  try{await loadCloud(); render();}
+  catch(err){
+    $("authScreen").style.display="grid"; $("mainApp").style.display="none";
+    authMessage("Could not load your cloud data: "+err.message,true);
+  }
+}
+async function loadCloud(){
+  const [pr,sr]=await Promise.all([
+    db.from("products").select("*").order("created_at",{ascending:true}),
+    db.from("sales").select("*").order("created_at",{ascending:true})
+  ]);
+  if(pr.error) throw pr.error; if(sr.error) throw sr.error;
+  state.products=(pr.data||[]).map(p=>({id:p.id,name:p.name,sku:p.sku||"",qty:Number(p.quantity||0),cost:Number(p.cost_price||0),price:Number(p.sale_price||0)}));
+  state.sales=(sr.data||[]).map(s=>({id:s.id,productId:s.product_id,name:s.product_name,qty:Number(s.quantity),price:Number(s.unit_price),cost:Number(s.unit_cost||0),date:(s.created_at||"").slice(0,10)}));
+}
+function uid(){return crypto.randomUUID();}
+async function saveCloud(){
+  if(!currentUser) throw new Error("Please sign in again.");
+  const productRows=state.products.map(p=>({id:p.id,user_id:currentUser.id,name:p.name,sku:p.sku||null,cost_price:p.cost,sale_price:p.price,quantity:p.qty}));
+  const saleRows=state.sales.map(s=>({id:s.id,user_id:currentUser.id,product_id:s.productId||null,product_name:s.name,quantity:s.qty,unit_price:s.price,unit_cost:s.cost,created_at:new Date(s.date+"T12:00:00").toISOString()}));
+  if(productRows.length){const r=await db.from("products").upsert(productRows);if(r.error)throw r.error;}
+  if(saleRows.length){const r=await db.from("sales").upsert(saleRows);if(r.error)throw r.error;}
+  const keepProducts=productRows.map(x=>x.id), keepSales=saleRows.map(x=>x.id);
+  let q1=db.from("products").delete().eq("user_id",currentUser.id);
+  if(keepProducts.length) q1=q1.not("id","in","("+keepProducts.join(",")+")");
+  const d1=await q1;if(d1.error)throw d1.error;
+  let q2=db.from("sales").delete().eq("user_id",currentUser.id);
+  if(keepSales.length) q2=q2.not("id","in","("+keepSales.join(",")+")");
+  const d2=await q2;if(d2.error)throw d2.error;
+}
+async function persist(){
+  try{await saveCloud();}
+  catch(err){alert("Could not save to your account: "+err.message);try{await loadCloud();render();}catch(e){}}
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function go(page){document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===page));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));const titles={home:["Overview","A clearer view of your products and sales."],inventory:["Inventory","Add products and keep stock organized."],sales:["Sales","Record sales and follow your revenue."],calculator:["Profit calculator","Estimate the costs and profit of a product."],analytics:["Analytics","Review your recorded business activity."]};$("pageTitle").textContent=titles[page][0];$("pageSub").textContent=titles[page][1];render()}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+function totals(){let revenue=state.sales.reduce((s,x)=>s+x.qty*x.price,0),profit=state.sales.reduce((s,x)=>s+x.qty*(x.price-x.cost),0),units=state.products.reduce((s,p)=>s+p.qty,0),stock=state.products.reduce((s,p)=>s+p.qty*p.cost,0),potential=state.products.reduce((s,p)=>s+p.qty*(p.price-p.cost),0);return{revenue,profit,units,stock,potential}}
+function render(){
+ const t=totals();$("mProducts").textContent=state.products.length;$("mUnits").textContent=t.units;$("mRevenue").textContent=money(t.revenue);$("mProfit").textContent=money(t.profit);
+ $("invValue").textContent=money(t.stock);$("invPotential").textContent=money(t.potential);$("salesRevenue").textContent=money(t.revenue);$("salesProfit").textContent=money(t.profit);
+ $("aCount").textContent=state.sales.length;$("aUnits").textContent=state.sales.reduce((s,x)=>s+x.qty,0);$("aAverage").textContent=money(state.sales.length?t.revenue/state.sales.length:0);$("aStock").textContent=money(t.stock);
+ $("productRows").innerHTML=state.products.length?state.products.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.sku||"—")}</td><td class="num">${money(p.cost)}</td><td class="num">${money(p.price)}</td><td class="num">${p.qty}</td><td><button class="secondary" data-edit="${p.id}">Edit</button> <button class="danger" data-del="${p.id}">Delete</button></td></tr>`).join(""):'<tr><td colspan="6" class="empty">No products yet. Add your first product above.</td></tr>';
+ $("sProduct").innerHTML='<option value="">Choose a product</option>'+state.products.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.qty} in stock)</option>`).join("");
+ $("saleRows").innerHTML=state.sales.length?state.sales.slice().reverse().map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.name)}</td><td class="num">${s.qty}</td><td class="num">${money(s.price)}</td><td class="num">${money(s.qty*s.price)}</td><td class="num">${money(s.qty*(s.price-s.cost))}</td><td><button class="danger" data-unsale="${s.id}">Delete</button></td></tr>`).join(""):'<tr><td colspan="7" class="empty">No sales recorded yet.</td></tr>';
+ $("recentRows").innerHTML=state.sales.length?state.sales.slice(-5).reverse().map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.name)}</td><td>${s.qty}</td><td class="num">${money(s.qty*s.price)}</td></tr>`).join(""):'<tr><td colspan="4" class="empty">No sales yet.</td></tr>';
+ const latest=state.sales.slice(-6),max=Math.max(1,...latest.map(s=>s.qty*s.price));$("chart").innerHTML=latest.length?latest.map(s=>`<div class="barwrap"><div class="bar" style="height:${Math.max(4,(s.qty*s.price/max)*100)}%"></div><div class="barlabel">${money(s.qty*s.price)}</div></div>`).join(""):'<div class="empty" style="width:100%">No sales to chart yet.</div>';
+ calc();
+}
+$("invForm").addEventListener("submit",async e=>{e.preventDefault();const p={id:editingId||uid(),name:$("pName").value.trim(),sku:$("pSku").value.trim(),qty:Number($("pQty").value),cost:Number($("pCost").value),price:Number($("pPrice").value)};if(!p.name||![p.qty,p.cost,p.price].every(Number.isFinite)||p.qty<0||p.cost<0||p.price<0)return alert("Enter valid product details.");const idx=state.products.findIndex(x=>x.id===editingId);if(idx>=0)state.products[idx]=p;else state.products.push(p);editingId=null;$("invForm").reset();$("invFormTitle").textContent="Add a product";$("pSave").textContent="Add product";$("pCancel").classList.add("hidden");render();await persist()});
+$("productRows").addEventListener("click",async e=>{const ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]");if(ed){const p=state.products.find(x=>x.id===ed.dataset.edit);if(!p)return;editingId=p.id;$("pName").value=p.name;$("pSku").value=p.sku;$("pQty").value=p.qty;$("pCost").value=p.cost;$("pPrice").value=p.price;$("invFormTitle").textContent="Edit product";$("pSave").textContent="Save changes";$("pCancel").classList.remove("hidden");go("inventory");window.scrollTo(0,0)}if(del){const p=state.products.find(x=>x.id===del.dataset.del);if(p&&confirm("Delete "+p.name+"? Existing sales history will remain.")){state.products=state.products.filter(x=>x.id!==p.id);render();await persist()}}});
+$("pCancel").addEventListener("click",()=>{editingId=null;$("invForm").reset();$("invFormTitle").textContent="Add a product";$("pSave").textContent="Add product";$("pCancel").classList.add("hidden")});
+$("sProduct").addEventListener("change",()=>{const p=state.products.find(x=>x.id===$("sProduct").value);if(p)$("sPrice").value=p.price});
+$("saleForm").addEventListener("submit",async e=>{e.preventDefault();const p=state.products.find(x=>x.id===$("sProduct").value),qty=Number($("sQty").value),price=Number($("sPrice").value);if(!p)return alert("Choose a product.");if(!Number.isInteger(qty)||qty<1||qty>p.qty)return alert("Quantity must be at least 1 and no more than current stock.");if(!Number.isFinite(price)||price<0)return alert("Enter a valid sale price.");state.sales.push({id:uid(),productId:p.id,name:p.name,qty,price,cost:p.cost,date:$("sDate").value});p.qty-=qty;$("saleForm").reset();$("sDate").value=new Date().toISOString().slice(0,10);$("sQty").value=1;render();await persist()});
+$("saleRows").addEventListener("click",async e=>{const b=e.target.closest("[data-unsale]");if(!b)return;const s=state.sales.find(x=>x.id===b.dataset.unsale);if(s&&confirm("Delete this sale? Stock will not automatically be restored; adjust inventory if needed.")){state.sales=state.sales.filter(x=>x.id!==s.id);render();await persist()}});
+["cPrice","cCost","cPack","cShip","cFee","cOther"].forEach(x=>$(x).addEventListener("input",calc));
+function calc(){const price=+$("cPrice").value||0,cost=+$("cCost").value||0,pack=+$("cPack").value||0,ship=+$("cShip").value||0,fee=Math.min(100,+$("cFee").value||0),other=+$("cOther").value||0;const total=cost+pack+ship+other+price*fee/100,profit=price-total,margin=price?profit/price*100:0,be=fee<100?(cost+pack+ship+other)/(1-fee/100):NaN;$("cProfit").textContent=money(profit);$("cProfit").style.color=profit>=0?"#70e0ae":"#ff9b9b";$("cMargin").textContent=margin.toFixed(1)+"% margin";$("cTotal").textContent=money(total);$("cBreak").textContent=Number.isFinite(be)?money(be):"N/A"}
+$("sDate").value=new Date().toISOString().slice(0,10);
+db.auth.getSession().then(({data})=>{if(data.session)enterApp(data.session.user);});
+</script>
+</body>
+</html>
