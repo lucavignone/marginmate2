@@ -49,6 +49,64 @@ table{color:#e4ebf8}th{background:#17253a;color:#91a4c2}td,th{border-bottom:1px 
 .sales-profit-label{font-size:10px;color:var(--muted);white-space:nowrap}
 .sales-profit-values{font-size:9px;color:var(--muted);white-space:nowrap}
 
+/* MarginMate visual upgrade */
+.card,
+.panel {
+  border-radius: 16px;
+  border: 1px solid rgba(130, 175, 255, 0.25);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover,
+.panel:hover {
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+}
+
+.side {
+  padding: 22px 16px;
+}
+
+.nav button {
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 5px;
+}
+
+.quick button,
+.primary {
+  border-radius: 12px;
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.quick button:hover,
+.primary:hover {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+th {
+  letter-spacing: 0.04em;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+td {
+  padding-top: 13px;
+  padding-bottom: 13px;
+}
+
+button {
+  transition: all 0.2s ease;
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
