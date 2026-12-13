@@ -651,8 +651,37 @@ function answerInsight(question){
  if(/summar|business|overview|profit/.test(q))return `You have ${state.products.length} products and ${t.units} units in stock. Recorded revenue is ${money(t.revenue)} and estimated gross profit on recorded sales is ${money(t.profit)}. ${low.length} products have 3 or fewer units remaining.`;
  return "I can answer questions about highest product profit, total recorded revenue, low stock, and your business summary. Try one of the suggested questions above.";
 }
-$("insightAskForm").addEventListener("submit",e=>{e.preventDefault();const q=$("insightQuestion").value.trim();if(!q)return;$("insightAnswer").textContent=answerInsight(q);});
-document.querySelectorAll("[data-question]").forEach(b=>b.addEventListener("click",()=>{$("insightQuestion").value=b.dataset.question;$("insightAnswer").textContent=answerInsight(b.dataset.question);}));
+function showInsightAnswer(q){
+  const box=$("insightAnswer");
+  box.textContent="MARGINMATE'S ANSWER\n\n"+answerInsight(q);
+  box.style.display="block";
+  box.style.background="#1b2d49";
+  box.style.border="2px solid #5b8cff";
+  box.style.borderRadius="14px";
+  box.style.padding="22px";
+  box.style.marginTop="16px";
+  box.style.fontSize="18px";
+  box.style.lineHeight="1.7";
+  box.style.fontWeight="600";
+  box.style.color="#ffffff";
+  box.style.boxShadow="0 0 20px #5b8cff44";
+  box.scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+$("insightAskForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const q=$("insightQuestion").value.trim();
+  if(!q)return;
+  showInsightAnswer(q);
+});
+
+document.querySelectorAll("[data-question]").forEach(b=>{
+  b.addEventListener("click",()=>{
+    const q=b.dataset.question;
+    $("insightQuestion").value=q;
+    showInsightAnswer(q);
+  });
+});
 
 function monthKey(date){return String(date||"").slice(0,7)}
 function shiftMonth(key,delta){const [y,m]=key.split("-").map(Number);const d=new Date(y,m-1+delta,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`}
