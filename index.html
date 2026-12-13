@@ -653,7 +653,15 @@ function answerInsight(question){
 }
 function showInsightAnswer(q){
   const box=$("insightAnswer");
-  box.textContent="MARGINMATE'S ANSWER\n\n"+answerInsight(q);
+  const heading=document.createElement("div");
+heading.textContent="MARGINMATE ANSWER";
+heading.style.cssText="font-size:13px;letter-spacing:2px;font-weight:800;color:#8dafff;margin-bottom:14px;";
+
+const response=document.createElement("div");
+response.textContent=answerInsight(q);
+response.style.cssText="font-size:18px;line-height:1.7;font-weight:600;";
+
+box.replaceChildren(heading,response);
   box.style.display="block";
   box.style.background="#1b2d49";
   box.style.border="2px solid #5b8cff";
