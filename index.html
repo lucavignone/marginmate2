@@ -894,6 +894,59 @@ db.auth.onAuthStateChange((event, session) => {
     $("authScreen").style.display = "grid";
   }
 });
+  
+// MARGINMATE INTRO SLIDE NAVIGATION
+const intro = document.getElementById("introSlides");
+const slides = document.querySelectorAll(".intro-slide");
+const progress = document.getElementById("introProgress");
+
+let currentSlide = 0;
+
+function showIntroSlide(index) {
+  currentSlide = Math.max(0, Math.min(index, slides.length - 1));
+
+  slides.forEach((slide, i) => {
+    slide.classList.toggle("active", i === currentSlide);
+  });
+
+  progress.innerHTML = "";
+
+  slides.forEach((slide, i) => {
+    const dot = document.createElement("div");
+    dot.className = "intro-dot" + (i === currentSlide ? " active" : "");
+    progress.appendChild(dot);
+  });
+
+  document.getElementById("introBack").style.visibility =
+    currentSlide === 0 ? "hidden" : "visible";
+
+  document.getElementById("introNext").textContent =
+    currentSlide === slides.length - 1 ? "Finish" : "Next →";
+}
+
+document.getElementById("introNext").addEventListener("click", () => {
+  if (currentSlide < slides.length - 1) {
+    showIntroSlide(currentSlide + 1);
+  } else {
+    intro.style.display = "none";
+  }
+});
+
+document.getElementById("introBack").addEventListener("click", () => {
+  showIntroSlide(currentSlide - 1);
+});
+
+function closeIntro() {
+  intro.style.display = "none";
+}
+
+document.getElementById("skipIntro").addEventListener("click", closeIntro);
+
+document.getElementById("introSignup").addEventListener("click", closeIntro);
+document.getElementById("introLogin").addEventListener("click", closeIntro);
+
+showIntroSlide(0);
+
 </script>
 </body>
 </html>
