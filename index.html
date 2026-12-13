@@ -307,6 +307,70 @@ td button {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+  
+<div id="introScreen" style="position:fixed;inset:0;z-index:99999;background:#080e1a;color:#f4f7ff;display:flex;align-items:center;justify-content:center;padding:22px;font-family:Arial,sans-serif;">
+  <div style="width:100%;max-width:760px;text-align:center;">
+
+    <div style="font-size:15px;font-weight:800;letter-spacing:4px;color:#80aaff;margin-bottom:18px;">MARGINMATE</div>
+
+    <div id="introProgress" style="display:flex;justify-content:center;gap:8px;margin-bottom:28px;"></div>
+
+    <div class="intro-slide active">
+      <div style="font-size:52px;margin-bottom:18px;">📦</div>
+      <h1 style="font-size:36px;margin:12px 0;">Run your store <span style="color:#75a4ff;">smarter.</span></h1>
+      <p style="font-size:19px;line-height:1.7;color:#aab8d1;">MarginMate helps online sellers manage inventory, track sales, understand profits, and grow their businesses — all in one place.</p>
+    </div>
+
+    <div class="intro-slide" style="display:none;">
+      <div style="font-size:52px;margin-bottom:18px;">📊</div>
+      <h1 style="font-size:32px;">Know your numbers.</h1>
+      <p style="font-size:19px;line-height:1.7;color:#aab8d1;">Track revenue, estimated profit, products, and units in stock from one easy-to-use dashboard.</p>
+    </div>
+
+    <div class="intro-slide" style="display:none;">
+      <div style="font-size:52px;margin-bottom:18px;">🛒</div>
+      <h1 style="font-size:32px;">Manage your inventory.</h1>
+      <p style="font-size:19px;line-height:1.7;color:#aab8d1;">Add products, update quantities, track stock, and keep your inventory organized.</p>
+    </div>
+
+    <div class="intro-slide" style="display:none;">
+      <div style="font-size:52px;margin-bottom:18px;">💰</div>
+      <h1 style="font-size:32px;">Track sales and profit.</h1>
+      <p style="font-size:19px;line-height:1.7;color:#aab8d1;">Record sales, calculate profit, review performance, and see how your business is doing over time.</p>
+    </div>
+
+    <div class="intro-slide" style="display:none;">
+      <div style="font-size:52px;margin-bottom:18px;">✨</div>
+      <h1 style="font-size:32px;">Get more from your data.</h1>
+      <p style="font-size:19px;line-height:1.7;color:#aab8d1;">Explore analytics, monthly reports, CSV exports, and Ask MarginMate for answers based on your recorded business data.</p>
+    </div>
+
+    <div class="intro-slide" style="display:none;">
+      <div style="font-size:52px;margin-bottom:18px;">🚀</div>
+      <h1 style="font-size:34px;">Start with 14 days <span style="color:#75a4ff;">FREE.</span></h1>
+      <div style="background:#172c4c;border:2px solid #568cff;border-radius:18px;padding:24px;margin:22px 0;">
+        <div style="font-size:30px;font-weight:900;color:#83adff;">14-DAY FREE TRIAL</div>
+        <p style="font-size:19px;margin:12px 0;">Try MarginMate before paying.</p>
+        <div style="font-size:32px;font-weight:900;">$5 <span style="font-size:16px;color:#aab8d1;">/ month after trial</span></div>
+        <p style="color:#aab8d1;">Starter plan · Up to 10 products</p>
+      </div>
+      <p style="color:#aab8d1;">Explore the plans and features to find the right fit for your business.</p>
+    </div>
+
+    <div style="display:flex;justify-content:center;gap:12px;margin-top:30px;flex-wrap:wrap;">
+      <button id="introBack" style="padding:14px 22px;border-radius:12px;border:1px solid #344766;background:#17243a;color:white;font-weight:700;">Back</button>
+      <button id="introNext" style="padding:14px 30px;border:0;border-radius:12px;background:#3975ed;color:white;font-weight:800;">Next →</button>
+    </div>
+
+    <button id="skipIntro" style="margin-top:20px;background:none;border:0;color:#91a1bd;font-size:14px;">Skip introduction</button>
+
+    <div style="display:flex;justify-content:center;gap:20px;margin-top:18px;">
+      <button id="introSignup" style="background:none;border:0;color:#91b5ff;font-weight:700;">Continue to sign up</button>
+      <button id="introLogin" style="background:none;border:0;color:#91b5ff;font-weight:700;">Already have an account? Log in</button>
+    </div>
+  </div>
+</div>
+
 <div id="authScreen" style="position:fixed;inset:0;z-index:1000;background:#f4f6fb;display:grid;place-items:center;padding:20px">
  <div class="panel" style="width:min(420px,100%);padding:26px">
   <div class="brand" style="color:#14243a;padding:0 0 8px">Margin<span style="color:#3157d5">Mate</span></div>
