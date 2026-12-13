@@ -230,7 +230,27 @@ td button {
 .panel h2 {
   margin-bottom: 16px;
 }
+/* Mobile layout improvements */
+@media (max-width: 700px) {
+  body {
+    overflow-x: hidden;
+  }
 
+  .panel {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    min-width: 560px;
+  }
+
+  input,
+  select,
+  button {
+    max-width: 100%;
+  }
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
