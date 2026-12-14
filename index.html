@@ -436,6 +436,7 @@ td button {
   <button data-page="monthly">▣ &nbsp; Monthly report</button>
   <button data-page="export">⇩ &nbsp; Export data</button>
   <button data-page="insights">✦ &nbsp; AI Insights</button>
+   <button data-page="pricing">💳 &nbsp; Pricing</button>
  </nav>
  <div class="side-note">SELLER WORKSPACE<br>Local demo · Your data stays in this browser</div>
 </aside>
@@ -767,7 +768,7 @@ async function persist(){
   catch(err){alert("Could not save to your account: "+err.message);try{await loadCloud();render();}catch(e){}}
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function go(page){document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===page));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));const titles={home:["Overview","A clearer view of your products and sales."],inventory:["Inventory","Add products and keep stock organized."],sales:["Sales","Record sales and follow your revenue."],calculator:["Profit calculator","Estimate the costs and profit of a product."],analytics:["Analytics","Review your recorded business activity."],monthly:["Monthly report","Review revenue, profit and product performance by month."],insights:["AI Insights","Understand your recorded business performance."]};$("pageTitle").textContent=titles[page][0];$("pageSub").textContent=titles[page][1];render()}
+function go(page){document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===page));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));const titles={home:["Overview","A clearer view of your products and sales."],inventory:["Inventory","Add products and keep stock organized."],sales:["Sales","Record sales and follow your revenue."],calculator:["Profit calculator","Estimate the costs and profit of a product."],analytics:["Analytics","Review your recorded business activity."],monthly:["Monthly report","Review revenue, profit and product performance by month."],insights:["AI Insights","Understand your recorded business performance."],pricing:["Pricing","Choose the right plan for your business."]};$("pageTitle").textContent=titles[page][0];$("pageSub").textContent=titles[page][1];render()}
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 function totals(){let revenue=state.sales.reduce((s,x)=>s+x.qty*x.price,0),profit=state.sales.reduce((s,x)=>s+x.qty*(x.price-x.cost),0),units=state.products.reduce((s,p)=>s+p.qty,0),stock=state.products.reduce((s,p)=>s+p.qty*p.cost,0),potential=state.products.reduce((s,p)=>s+p.qty*(p.price-p.cost),0);return{revenue,profit,units,stock,potential}}
