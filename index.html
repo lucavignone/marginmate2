@@ -353,45 +353,50 @@ td button {
 
   <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;text-align:left;">
 
-    <div style="flex:1 1 190px;min-width:0;background:#172c4c;border:2px solid #568cff;border-radius:14px;padding:15px;">
-      <h2 style="font-size:20px;margin:0 0 8px;">Starter</h2>
-      <div style="font-size:27px;font-weight:900;color:#83adff;">$5<span style="font-size:13px;"> / month</span></div>
-      <p style="color:#83adff;font-weight:700;font-size:13px;">14-day FREE trial</p>
-      <hr style="border-color:#344766;">
-      <p>✓ Up to 10 products</p>
-      <p>✓ Basic inventory tracking</p>
-      <p>✓ Basic sales tracking</p>
-      <p>✓ Profit calculator</p>
-    </div>
-
-    <div style="flex:1 1 190px;min-width:0;background:#172c4c;border:2px solid #568cff;border-radius:14px;padding:15px;">
-      <h2 style="font-size:20px;margin:0 0 8px;">Pro</h2>
-      <div style="font-size:27px;font-weight:900;color:#83adff;">$14.99<span style="font-size:13px;"> / month</span></div>
-      <p style="color:#aab8d1;font-size:13px;">For growing sellers</p>
-      <hr style="border-color:#344766;">
-      <p>✓ Unlimited products</p>
-      <p>✓ Full sales tracking</p>
-      <p>✓ Advanced analytics</p>
-      <p>✓ Monthly reports</p>
-      <p>✓ CSV exports</p>
-      <p>✓ Ask MarginMate</p>
-    </div>
-
-    <div style="flex:1 1 190px;min-width:0;background:#172c4c;border:2px solid #568cff;border-radius:14px;padding:15px;">
-      <h2 style="font-size:20px;margin:0 0 8px;">Business</h2>
-      <div style="font-size:27px;font-weight:900;color:#83adff;">$29.99<span style="font-size:13px;"> / month</span></div>
-      <p style="color:#aab8d1;font-size:13px;">For established sellers</p>
-      <hr style="border-color:#344766;">
-      <p>✓ Everything in Pro</p>
-      <p>✓ Multiple stores</p>
-      <p>✓ Advanced business reports</p>
-      <p>✓ Detailed analytics</p>
-      <p>✓ Priority support</p>
-    </div>
-
-  </div>
-  <p style="color:#aab8d1;font-size:12px;margin-top:14px;">Online subscriptions and billing are coming soon.</p>
+    
+<div class="plan-card" data-plan="Starter" tabindex="0" role="button" aria-pressed="false" style="flex:1 1 190px;min-width:0;background:#172c4c;border:2px solid #344766;border-radius:14px;padding:15px;cursor:pointer;">
+  <h2 style="font-size:20px;margin:0 0 8px;">Starter</h2>
+  <div style="font-size:27px;font-weight:900;color:#83adff;">$5<span style="font-size:13px;"> / month</span></div>
+  <p style="color:#83adff;font-weight:700;font-size:13px;">14-day FREE trial</p>
+  <hr style="border-color:#344766;">
+  <p>✓ Up to 10 products</p>
+  <p>✓ Basic inventory tracking</p>
+  <p>✓ Basic sales tracking</p>
+  <p>✓ Profit calculator</p>
 </div>
+
+<div class="plan-card" data-plan="Pro" tabindex="0" role="button" aria-pressed="false" style="flex:1 1 190px;min-width:0;background:#172c4c;border:2px solid #344766;border-radius:14px;padding:15px;cursor:pointer;">
+  <h2 style="font-size:20px;margin:0 0 8px;">Pro</h2>
+  <div style="font-size:27px;font-weight:900;color:#83adff;">$14.99<span style="font-size:13px;"> / month</span></div>
+  <p style="color:#aab8d1;font-size:13px;">For growing sellers</p>
+  <hr style="border-color:#344766;">
+  <p>✓ Unlimited products</p>
+  <p>✓ Full sales tracking</p>
+  <p>✓ Advanced analytics</p>
+  <p>✓ Monthly reports</p>
+  <p>✓ CSV exports</p>
+  <p>✓ Ask MarginMate</p>
+</div>
+
+<div class="plan-card" data-plan="Business" tabindex="0" role="button" aria-pressed="false" style="flex:1 1 190px;min-width:0;background:#172c4c;border:2px solid #344766;border-radius:14px;padding:15px;cursor:pointer;">
+  <h2 style="font-size:20px;margin:0 0 8px;">Business</h2>
+  <div style="font-size:27px;font-weight:900;color:#83adff;">$29.99<span style="font-size:13px;"> / month</span></div>
+  <p style="color:#aab8d1;font-size:13px;">For established sellers</p>
+  <hr style="border-color:#344766;">
+  <p>✓ Everything in Pro</p>
+  <p>✓ Multiple stores</p>
+  <p>✓ Advanced business reports</p>
+  <p>✓ Detailed analytics</p>
+  <p>✓ Priority support</p>
+</div>
+
+</div>
+
+<p id="planSelection" style="color:#aab8d1;font-size:14px;margin-top:14px;text-align:center;">Select a plan to get started.</p>
+
+<p style="color:#aab8d1;font-size:12px;margin-top:14px;">Online subscriptions and billing are coming soon.</p>
+</div>
+
 
 
     <div style="display:flex;justify-content:center;gap:12px;margin-top:30px;flex-wrap:wrap;">
@@ -1059,6 +1064,27 @@ if (localStorage.getItem("marginMateIntroSeen") === "true") {
 } else {
   showIntroSlide(0);
 }
+
+document.querySelectorAll(".plan-card").forEach(card => {
+  card.addEventListener("click", () => {
+
+    // Remove selection from all plans
+    document.querySelectorAll(".plan-card").forEach(plan => {
+      plan.style.border = "2px solid #344766";
+      plan.style.background = "#172c4c";
+      plan.setAttribute("aria-pressed", "false");
+    });
+
+    // Highlight the selected plan
+    card.style.border = "2px solid #5b8cff";
+    card.style.background = "#203b63";
+    card.setAttribute("aria-pressed", "true");
+
+    // Update selection message
+    document.getElementById("planSelection").textContent =
+      card.dataset.plan + " plan selected!";
+  });
+});
 
 </script>
 </body>
