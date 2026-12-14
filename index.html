@@ -962,6 +962,7 @@ db.auth.onAuthStateChange((event, session) => {
 // MARGINMATE INTRO SLIDE NAVIGATION
 const intro = document.getElementById("introScreen");
 const slides = document.querySelectorAll("#introScreen .intro-slide");
+  console.log("MarginMate slides found:", slides.length);
 const progress = document.getElementById("introProgress");
 const nextButton = document.getElementById("introNext");
 const backButton = document.getElementById("introBack");
