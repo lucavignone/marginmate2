@@ -961,16 +961,22 @@ db.auth.onAuthStateChange((event, session) => {
   
 // MARGINMATE INTRO SLIDE NAVIGATION
 const intro = document.getElementById("introScreen");
-const slides = document.querySelectorAll(".intro-slide");
+const slides = document.querySelectorAll("#introScreen .intro-slide");
 const progress = document.getElementById("introProgress");
+const nextButton = document.getElementById("introNext");
+const backButton = document.getElementById("introBack");
 
 let currentSlide = 0;
 
 function showIntroSlide(index) {
+  if (!slides.length) return;
+
   currentSlide = Math.max(0, Math.min(index, slides.length - 1));
 
   slides.forEach((slide, i) => {
-    slide.classList.toggle("active", i === currentSlide);
+    const isActive = i === currentSlide;
+    slide.classList.toggle("active", isActive);
+    slide.style.display = isActive ? "block" : "none";
   });
 
   progress.innerHTML = "";
@@ -981,31 +987,30 @@ function showIntroSlide(index) {
     progress.appendChild(dot);
   });
 
-  document.getElementById("introBack").style.visibility =
+  backButton.style.visibility =
     currentSlide === 0 ? "hidden" : "visible";
 
-  document.getElementById("introNext").textContent =
+  nextButton.textContent =
     currentSlide === slides.length - 1 ? "Finish" : "Next →";
 }
-
-document.getElementById("introNext").addEventListener("click", () => {
-  if (currentSlide < slides.length - 1) {
-    showIntroSlide(currentSlide + 1);
-  } else {
-    intro.style.display = "none";
-  }
-});
-
-document.getElementById("introBack").addEventListener("click", () => {
-  showIntroSlide(currentSlide - 1);
-});
 
 function closeIntro() {
   intro.style.display = "none";
 }
 
-document.getElementById("skipIntro").addEventListener("click", closeIntro);
+nextButton.addEventListener("click", () => {
+  if (currentSlide < slides.length - 1) {
+    showIntroSlide(currentSlide + 1);
+  } else {
+    closeIntro();
+  }
+});
 
+backButton.addEventListener("click", () => {
+  showIntroSlide(currentSlide - 1);
+});
+
+document.getElementById("skipIntro").addEventListener("click", closeIntro);
 document.getElementById("introSignup").addEventListener("click", closeIntro);
 document.getElementById("introLogin").addEventListener("click", closeIntro);
 
