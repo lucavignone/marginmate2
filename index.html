@@ -250,57 +250,51 @@ td button {
   button {
     max-width: 100%;
   }
-}/* Mobile navigation */
-@media (max-width: 700px) {
-  .nav {
-    display: flex;
-    flex-wrap: wrap;
-    overflow: visible;
-    gap: 6px;
-    width: 100%;
+/* MarginMate responsive navigation */
+@media (max-width: 850px) {
+  .side {
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid #1e2b40;
   }
 
-  .nav button {
-    flex: 1 1 auto;
-    white-space: normal;
-    text-align: center;
-    padding: 10px 8px;
-    font-size: 12px;
-  }
-}/* Mobile navigation */
-@media (max-width: 700px) {
-  .nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    overflow: visible;
-    gap: 8px;
-    width: 100%;
+  .side .brand {
+    padding: 0 5px 12px;
+    margin-bottom: 12px;
   }
 
-  .nav button {
-    width: 100%;
-    white-space: normal;
-    text-align: center;
-    padding: 12px 6px;
-    font-size: 13px;
+  .side small,
+  .side-note {
+    display: none;
   }
-}/* Mobile navigation */
-@media (max-width: 700px) {
+
   .side .nav {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
-    overflow: visible;
     gap: 8px;
   }
 
   .side .nav button {
     width: 100%;
     min-width: 0;
-    white-space: normal;
+    min-height: 44px;
+    margin: 0;
+    padding: 11px 8px;
     text-align: center;
-    padding: 12px 6px;
-    font-size: 13px;
+    white-space: normal;
+    font-size: 12px;
+    transform: none;
+  }
+
+  .main {
+    padding: 20px 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  .side .nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 </style>
