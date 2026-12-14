@@ -1035,6 +1035,7 @@ function showIntroSlide(index) {
 
 function closeIntro() {
   intro.style.display = "none";
+  localStorage.setItem("marginMateIntroSeen", "true");
 }
 
 nextButton.addEventListener("click", () => {
@@ -1053,7 +1054,11 @@ document.getElementById("skipIntro").addEventListener("click", closeIntro);
 document.getElementById("introSignup").addEventListener("click", closeIntro);
 document.getElementById("introLogin").addEventListener("click", closeIntro);
 
-showIntroSlide(0);
+if (localStorage.getItem("marginMateIntroSeen") === "true") {
+  intro.style.display = "none";
+} else {
+  showIntroSlide(0);
+}
 
 </script>
 </body>
