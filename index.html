@@ -1318,10 +1318,14 @@ const pricingSelection = document.getElementById("pricingSelection");
 function selectPricingPlan(card) {
   pricingPlans.forEach(plan => {
     plan.classList.remove("selected");
+    plan.style.border = "2px solid #263650";
+    plan.style.background = "";
     plan.setAttribute("aria-pressed", "false");
   });
 
   card.classList.add("selected");
+  card.style.border = "2px solid #5b8cff";
+  card.style.background = "linear-gradient(145deg, #192b46, #101a2b)";
   card.setAttribute("aria-pressed", "true");
 
   pricingSelection.textContent =
