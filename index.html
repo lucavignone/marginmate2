@@ -297,6 +297,21 @@ td button {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+  
+/* Opening slideshow mobile scrolling */
+@media (max-width: 600px) {
+  #introScreen {
+    overflow-y: auto;
+    align-items: flex-start;
+    justify-content: center;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #introScreen > div {
+    margin: 0 auto;
+  }
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
