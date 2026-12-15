@@ -455,7 +455,21 @@ td button {
   <div class="brand" style="color:#14243a;padding:0 0 8px">Margin<span style="color:#3157d5">Mate</span></div>
   <h1 id="authTitle" style="margin:0 0 6px">Welcome back</h1>
   <p id="authHelp" class="muted">Sign in to your seller workspace.</p>
-  <form id="authForm">
+  <div id="signupPlanPicker" style="display:none;margin:16px 0">
+  <label style="font-weight:600;display:block;margin-bottom:8px">Choose your plan</label>
+
+  <select id="signupPlan" style="width:100%;padding:12px;border:1px solid #ccd3df;border-radius:8px">
+    <option value="">Select a plan</option>
+    <option value="starter">Starter — $5/month after 14-day free trial</option>
+    <option value="pro">Pro — $14.99/month</option>
+    <option value="business">Business — $29.99/month</option>
+  </select>
+
+  <p class="muted" style="font-size:11px;margin:6px 0 0">
+    Starter includes up to 10 products. Pro and Business do not include a free trial.
+  </p>
+</div>
+   <form id="authForm">
    <div class="field" style="margin:12px 0"><label>Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
    <div class="field" style="margin:12px 0"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></div>
    <button class="primary" id="authSubmit" style="width:100%;margin-top:8px">Sign in</button>
@@ -751,7 +765,17 @@ $("authToggle").addEventListener("click",()=>{
   $("authSubmit").textContent=isSignup?"Create account":"Sign in";
   $("authToggle").textContent=isSignup?"I already have an account":"Create an account";
   $("authPassword").setAttribute("autocomplete",isSignup?"new-password":"current-password");
+
+  $("signupPlanPicker").style.display=isSignup?"block":"none";
+
+  if(!isSignup){
+    selectedPlan=null;
+    $("signupPlan").value="";
+  }
+
   authMessage("");
+  $("signupPlan").addEventListener("change", () => {
+  selectedPlan = $("signupPlan").value;
 });
 $("authForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -759,6 +783,10 @@ $("authForm").addEventListener("submit",async e=>{
   $("authSubmit").disabled=true; authMessage(isSignup?"Creating your account…":"Signing in…");
   try{
     if(isSignup){
+      if(!selectedPlan){
+  authMessage("Please select a plan before creating your account.", true);
+  return;
+}
 const {data,error}=await db.auth.signUp({
   email,
   password,
