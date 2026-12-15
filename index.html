@@ -754,6 +754,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, 
 const $=id=>document.getElementById(id), money=n=>"$"+(Number(n)||0).toFixed(2);
 let state={products:[],sales:[]}, editingId=null, currentUser=null, isSignup=false;
 let selectedPlan = null;
+let currentProfile = null;
 function authMessage(message, error=false){
   $("authMessage").textContent=message;
   $("authMessage").style.color=error?"#b93838":"#13845b";
@@ -818,12 +819,34 @@ $("signOutBtn").addEventListener("click",async()=>{
 
 async function enterApp(user){
   currentUser=user;
-  $("authScreen").style.display="none"; $("mainApp").style.display="grid";
-  $("accountEmail").textContent=user.email||"SIGNED IN";
-  try{await loadCloud(); render();}
-  catch(err){
-    $("authScreen").style.display="grid"; $("mainApp").style.display="none";
-    authMessage("Could not load your cloud data: "+err.message,true);
+
+  try{
+    const {data:profile,error:profileError}=await db
+      .from("profiles")
+      .select("role,plan,trial_started_at,trial_ends_at,subscription_status")
+      .eq("id",user.id)
+      .single();
+
+    if(profileError) throw profileError;
+
+    currentProfile=profile;
+
+    $("authScreen").style.display="none";
+    $("mainApp").style.display="grid";
+
+    $("accountEmail").textContent=
+      (user.email||"SIGNED IN")+
+      (currentProfile.role==="owner"?" · OWNER":"");
+
+    await loadCloud();
+    render();
+
+  }catch(err){
+    currentUser=null;
+    currentProfile=null;
+    $("authScreen").style.display="grid";
+    $("mainApp").style.display="none";
+    authMessage("Could not load your account: "+err.message,true);
   }
 }
 async function loadCloud(){
