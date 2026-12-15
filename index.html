@@ -774,8 +774,10 @@ $("authToggle").addEventListener("click",()=>{
   }
 
   authMessage("");
-  $("signupPlan").addEventListener("change", () => {
-  selectedPlan = $("signupPlan").value;
+});
+
+$("signupPlan").addEventListener("change",()=>{
+  selectedPlan=$("signupPlan").value;
 });
 $("authForm").addEventListener("submit",async e=>{
   e.preventDefault();
