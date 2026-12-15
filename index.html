@@ -832,16 +832,32 @@ function renderInsights(){
   `
   :'Add products to see profit analysis.';
 
- $("iStockAlerts").innerHTML=state.products.length
-  ?(low.length
-   ?low.map(p=>`
-     <div style="padding:9px 0;border-bottom:1px solid var(--line)">
-      <b>${esc(p.name)}</b>
-      <div class="muted">${p.qty===0?"Out of stock":p.qty+" units remaining"} · Review whether to restock.</div>
-     </div>
-    `).join("")
-   :'No products are at or below 3 units. Keep monitoring stock levels.')
-  :'Add products to see stock alerts.';
+const outOfStock=state.products.filter(p=>p.qty<=0);
+const lowStock=state.products.filter(p=>p.qty>0&&p.qty<=3);
+const inStock=state.products.filter(p=>p.qty>3);
+
+$("iStockAlerts").innerHTML=state.products.length
+ ?`
+  <div style="margin-bottom:14px">
+   <b style="color:#ef7777">Out of stock (${outOfStock.length})</b>
+   ${outOfStock.length
+    ?outOfStock.map(p=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)">${esc(p.name)} — Out of stock</div>`).join("")
+    :'<div class="muted">No products are out of stock.</div>'}
+  </div>
+
+  <div style="margin-bottom:14px">
+   <b style="color:#e6b65c">Low stock (${lowStock.length})</b>
+   ${lowStock.length
+    ?lowStock.map(p=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)">${esc(p.name)} — ${p.qty} units remaining</div>`).join("")
+    :'<div class="muted">No products are running low.</div>'}
+  </div>
+
+  <div>
+   <b style="color:#65c995">In stock (${inStock.length})</b>
+   <div class="muted">${inStock.length} products have more than 3 units remaining.</div>
+  </div>
+ `
+ :'Add products to see inventory alerts.';
 
  const byDate={};
  state.sales.forEach(s=>{
