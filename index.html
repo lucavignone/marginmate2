@@ -301,14 +301,22 @@ td button {
 /* Opening slideshow mobile scrolling */
 @media (max-width: 600px) {
   #introScreen {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    height: 100vh;
+    height: 100dvh;
     overflow-y: auto;
-    align-items: flex-start;
-    justify-content: flex-start;
+    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
   }
 
   #introScreen > div {
+    width: 100%;
+    max-width: 760px;
+    min-height: 100%;
     margin: 0 auto;
+    padding: 22px 0;
   }
 }
 
