@@ -442,61 +442,47 @@ td button {
 <main class="main">
  <header class="top"><div><div class="eyebrow">YOUR SELLER WORKSPACE</div><h1 id="pageTitle">Overview</h1><div class="muted" id="pageSub">A clearer view of your products and sales.</div></div><div style="display:flex;align-items:center;gap:8px"><div class="pill" id="accountEmail">SIGNED IN</div><button class="secondary" id="signOutBtn">Sign out</button></div></header>
 
-
-<section class="section" id="pricing">
-  <div class="panel" style="margin-bottom:14px;text-align:center">
-    <div class="eyebrow">SIMPLE, FLEXIBLE PRICING</div>
-    <h2 style="font-size:30px;margin:8px 0">Choose your MarginMate plan</h2>
-    <p class="muted">The tools you need to grow your business.</p>
+<section class="section active" id="home">
+ <div class="cards">
+  <div class="card"><div class="metric-label">Total products</div><div class="metric" id="mProducts">0</div></div>
+  <div class="card"><div class="metric-label">Units in stock</div><div class="metric" id="mUnits">0</div></div>
+  <div class="card"><div class="metric-label">Total revenue</div><div class="metric" id="mRevenue">$0.00</div></div>
+  <div class="card"><div class="metric-label">Estimated gross profit</div><div class="metric" id="mProfit">$0.00</div></div>
+ </div>
+ <div class="split">
+  <div class="panel"><h2>Recent sales</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Product</th><th>Qty</th><th>Revenue</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+  <div class="panel"><h2>Quick actions</h2><div class="quick">
+   <button data-go="inventory">＋ Add a product<span>Track new stock</span></button>
+   <button data-go="sales">＋ Record a sale<span>Update sales totals</span></button>
+   <button data-go="calculator">⌗ Calculate profit<span>Check a price</span></button>
+   <button data-go="analytics">◫ View analytics<span>Review your numbers</span></button>
+  </div><div class="notice">Start by adding a product in Inventory. Then record a sale to see your dashboard update.</div></div>
+ </div>
+ <div class="panel" style="margin-top:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+   <div><h2 style="margin-bottom:4px">Sales performance</h2><div class="muted">Revenue from your recorded sales</div></div>
+   <div class="pill" id="salesGraphTotal">All-time revenue</div>
   </div>
-
-  <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));">
-
-    <div class="card">
-      <h2>Starter</h2>
-      <div class="metric">$5<span style="font-size:15px"> / month</span></div>
-      <p class="muted">14-day free trial</p>
-      <hr>
-      <p>✓ Up to 20 products</p>
-      <p>✓ Basic inventory tracking</p>
-      <p>✓ Basic sales tracking</p>
-      <p>✓ Basic profit calculator</p>
-      <p class="muted">Great for getting started.</p>
-      <button type="button" class="primary" data-select-plan="Starter" style="width:100%;margin-top:12px">Choose Starter</button>
-    </div>
-
-    <div class="card" style="border:2px solid #5b8cff">
-      <h2>Pro</h2>
-      <div class="metric">$14.99<span style="font-size:15px"> / month</span></div>
-      <p class="muted">For growing sellers</p>
-      <hr>
-      <p>✓ Unlimited products</p>
-      <p>✓ Full sales tracking</p>
-      <p>✓ Advanced analytics</p>
-      <p>✓ Monthly reports</p>
-      <p>✓ CSV exports</p>
-      <p>✓ Ask MarginMate</p>
-      <button type="button" class="primary" data-select-plan="Pro" style="width:100%;margin-top:12px">Choose Pro</button>
-    </div>
-
-    <div class="card">
-      <h2>Business</h2>
-      <div class="metric">$29.99<span style="font-size:15px"> / month</span></div>
-      <p class="muted">For established sellers</p>
-      <hr>
-      <p>✓ Everything in Pro</p>
-      <p>✓ Multiple store support</p>
-      <p>✓ Advanced business reports</p>
-      <p>✓ Detailed analytics</p>
-      <p>✓ Priority support</p>
-      <button type="button" class="primary" data-select-plan="Business" style="width:100%;margin-top:12px">Choose Business</button>
-    </div>
-
+  <div class="actions" style="margin-top:10px">
+   <button type="button" class="secondary" data-sales-period="day">Daily</button>
+   <button type="button" class="secondary" data-sales-period="week">Weekly</button>
+   <button type="button" class="secondary" data-sales-period="month">Monthly</button>
+   <button type="button" class="secondary" data-sales-period="year">Yearly</button>
   </div>
-
-  <div id="pricingSelection" class="notice" style="text-align:center;margin-top:18px">
-    Select a plan to see your selection. Subscriptions and billing are not active yet.
+  <div id="homeRevenueChart" class="home-revenue-chart"><div class="empty">Your sales graph will appear after you record sales.</div></div>
+  <div class="muted" id="salesGraphCaption" style="font-size:11px;margin-top:8px">Showing recorded sales revenue.</div>
+ </div>
+ <div class="panel" style="margin-top:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+   <div><h2 style="margin-bottom:4px">Sales vs. profit</h2><div class="muted">Compare revenue with gross profit for the same periods</div></div>
+   <div class="actions" style="margin-top:0;gap:12px">
+    <span class="muted" style="font-size:11px"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#6f96ff;margin-right:5px"></span>Revenue</span>
+    <span class="muted" style="font-size:11px"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#35c995;margin-right:5px"></span>Gross profit</span>
+   </div>
   </div>
+  <div id="salesProfitChart" class="sales-profit-chart"><div class="empty">Your comparison graph will appear after you record sales.</div></div>
+  <div class="muted" id="salesProfitCaption" style="font-size:11px;margin-top:8px">Gross profit is calculated as revenue minus recorded product cost.</div>
+ </div>
 </section>
 
 <section class="section" id="inventory">
@@ -1097,23 +1083,6 @@ function renderSalesGraph(){
  document.querySelectorAll("[data-sales-period]").forEach(b=>{const active=b.dataset.salesPeriod===salesGraphPeriod;b.style.background=active?"#29466f":"";b.style.borderColor=active?"#6b98e8":"";b.style.color=active?"#ffffff":""});
 }
 document.querySelectorAll("[data-sales-period]").forEach(b=>b.addEventListener("click",()=>{salesGraphPeriod=b.dataset.salesPeriod;renderSalesGraph()}));
-
-document.querySelectorAll("[data-select-plan]").forEach(button=>{
-  button.addEventListener("click",()=>{
-    const plan=button.dataset.selectPlan;
-
-    document.querySelectorAll("[data-select-plan]").forEach(b=>{
-      b.textContent="Choose "+b.dataset.selectPlan;
-      b.style.filter="";
-    });
-
-    button.textContent=plan+" Selected";
-    button.style.filter="brightness(1.2)";
-
-    document.getElementById("pricingSelection").textContent=
-      plan+" selected! Online subscriptions and billing are coming soon.";
-  });
-});
 
 
 function csvCell(value){
