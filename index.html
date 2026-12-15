@@ -772,23 +772,101 @@ document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",(
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 function totals(){let revenue=state.sales.reduce((s,x)=>s+x.qty*x.price,0),profit=state.sales.reduce((s,x)=>s+x.qty*(x.price-x.cost),0),units=state.products.reduce((s,p)=>s+p.qty,0),stock=state.products.reduce((s,p)=>s+p.qty*p.cost,0),potential=state.products.reduce((s,p)=>s+p.qty*(p.price-p.cost),0);return{revenue,profit,units,stock,potential}}
 
+
 function renderInsights(){
  const t=totals();
- const ranked=state.products.map(p=>({...p,unitProfit:p.price-p.cost,margin:p.price>0?((p.price-p.cost)/p.price)*100:0})).sort((a,b)=>b.unitProfit-a.unitProfit);
+
+ const ranked=state.products
+  .map(p=>({
+   ...p,
+   unitProfit:p.price-p.cost,
+   margin:p.price>0?((p.price-p.cost)/p.price)*100:0
+  }))
+  .sort((a,b)=>b.unitProfit-a.unitProfit);
+
  const top=ranked[0];
+ const lowestMargin=ranked.length
+  ? [...ranked].sort((a,b)=>a.margin-b.margin)[0]
+  : null;
+
+ const averageMargin=ranked.length
+  ? ranked.reduce((sum,p)=>sum+p.margin,0)/ranked.length
+  : 0;
+
  $("iTopProfit").textContent=top?money(top.unitProfit):"—";
  $("iTopName").textContent=top?top.name:"No products yet";
+
  const low=state.products.filter(p=>p.qty<=3);
  $("iAttention").textContent=low.length;
  $("iRevenue").textContent=money(t.revenue);
  $("iProfit").textContent=money(t.profit);
- $("iProfitList").innerHTML=ranked.length?ranked.slice(0,5).map(p=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)"><span><b>${esc(p.name)}</b><br><small class="muted">${p.margin.toFixed(1)}% estimated margin</small></span><b>${money(p.unitProfit)} / unit</b></div>`).join(""):'Add products to see profit analysis.';
- $("iStockAlerts").innerHTML=state.products.length?(low.length?low.map(p=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}</b><div class="muted">${p.qty===0?"Out of stock":p.qty+" units remaining"} · Review whether to restock.</div></div>`).join(""):'No products are at or below 3 units. Keep monitoring stock levels.'):'Add products to see stock alerts.';
- const byDate={};state.sales.forEach(s=>{byDate[s.date]=(byDate[s.date]||0)+s.qty*s.price});
- const dates=Object.keys(byDate).sort(),recent=dates.slice(-7),vals=recent.map(d=>byDate[d]),max=Math.max(1,...vals);
- $("iSalesTrends").textContent=dates.length?`${state.sales.length} recorded sale entries across ${dates.length} dates. Revenue across your latest recorded dates is ${money(vals.reduce((a,b)=>a+b,0))}. This is recorded history, not a forecast.`:"No sales have been recorded yet.";
- $("iTrendChart").innerHTML=recent.length?recent.map((d,i)=>`<div class="barwrap"><div class="bar" title="${money(vals[i])}" style="height:${Math.max(4,vals[i]/max*100)}%"></div><div class="barlabel">${esc(d.slice(5))}<br>${money(vals[i])}</div></div>`).join(""):'<div class="empty" style="width:100%">Record sales to build your trend chart.</div>';
+
+ $("iProfitList").innerHTML=ranked.length
+  ? `
+   <div style="padding:10px 0;border-bottom:1px solid var(--line)">
+    <b>Average profit margin</b>
+    <div class="metric">${averageMargin.toFixed(1)}%</div>
+   </div>
+
+   <div style="padding:10px 0;border-bottom:1px solid var(--line)">
+    <b>Highest profit per unit</b>
+    <div>${esc(top.name)} — ${money(top.unitProfit)}</div>
+   </div>
+
+   <div style="padding:10px 0;border-bottom:1px solid var(--line)">
+    <b>Lowest profit margin</b>
+    <div>${esc(lowestMargin.name)} — ${lowestMargin.margin.toFixed(1)}%</div>
+   </div>
+
+   <h3 style="margin:15px 0 5px">Product breakdown</h3>
+
+   ${ranked.slice(0,5).map(p=>`
+    <div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)">
+     <span>
+      <b>${esc(p.name)}</b><br>
+      <small class="muted">${p.margin.toFixed(1)}% profit margin</small>
+     </span>
+     <b>${money(p.unitProfit)} / unit</b>
+    </div>
+   `).join("")}
+  `
+  :'Add products to see profit analysis.';
+
+ $("iStockAlerts").innerHTML=state.products.length
+  ?(low.length
+   ?low.map(p=>`
+     <div style="padding:9px 0;border-bottom:1px solid var(--line)">
+      <b>${esc(p.name)}</b>
+      <div class="muted">${p.qty===0?"Out of stock":p.qty+" units remaining"} · Review whether to restock.</div>
+     </div>
+    `).join("")
+   :'No products are at or below 3 units. Keep monitoring stock levels.')
+  :'Add products to see stock alerts.';
+
+ const byDate={};
+ state.sales.forEach(s=>{
+  byDate[s.date]=(byDate[s.date]||0)+s.qty*s.price;
+ });
+
+ const dates=Object.keys(byDate).sort();
+ const recent=dates.slice(-7);
+ const vals=recent.map(d=>byDate[d]);
+ const max=Math.max(1,...vals);
+
+ $("iSalesTrends").textContent=dates.length
+  ?`${state.sales.length} recorded sale entries across ${dates.length} dates. Revenue across your latest recorded dates is ${money(vals.reduce((a,b)=>a+b,0))}. This is recorded history, not a forecast.`
+  :"No sales have been recorded yet.";
+
+ $("iTrendChart").innerHTML=recent.length
+  ?recent.map((d,i)=>`
+    <div class="barwrap">
+     <div class="bar" title="${money(vals[i])}" style="height:${Math.max(4,vals[i]/max*100)}%"></div>
+     <div class="barlabel">${esc(d.slice(5))}<br>${money(vals[i])}</div>
+    </div>
+   `).join("")
+  :'<div class="empty" style="width:100%">Record sales to build your trend chart.</div>';
 }
+
 function answerInsight(question){
  const q=question.toLowerCase(),t=totals();
  const ranked=state.products.map(p=>({...p,unitProfit:p.price-p.cost})).sort((a,b)=>b.unitProfit-a.unitProfit);
