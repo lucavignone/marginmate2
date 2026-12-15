@@ -859,19 +859,48 @@ $("iStockAlerts").innerHTML=state.products.length
  `
  :'Add products to see inventory alerts.';
 
- const byDate={};
- state.sales.forEach(s=>{
-  byDate[s.date]=(byDate[s.date]||0)+s.qty*s.price;
- });
+ 
+const byDate={};
 
- const dates=Object.keys(byDate).sort();
- const recent=dates.slice(-7);
- const vals=recent.map(d=>byDate[d]);
- const max=Math.max(1,...vals);
+state.sales.forEach(s=>{
+ byDate[s.date]=(byDate[s.date]||0)+s.qty*s.price;
+});
 
- $("iSalesTrends").textContent=dates.length
-  ?`${state.sales.length} recorded sale entries across ${dates.length} dates. Revenue across your latest recorded dates is ${money(vals.reduce((a,b)=>a+b,0))}. This is recorded history, not a forecast.`
-  :"No sales have been recorded yet.";
+const dates=Object.keys(byDate).sort();
+const recent=dates.slice(-7);
+const vals=recent.map(d=>byDate[d]);
+const max=Math.max(1,...vals);
+
+const totalRevenue=dates.reduce((sum,d)=>sum+byDate[d],0);
+const averageRevenue=dates.length?totalRevenue/dates.length:0;
+
+const bestDate=dates.length
+ ?dates.reduce((best,d)=>byDate[d]>byDate[best]?d:best,dates[0])
+ :null;
+
+let comparison="Not enough recorded dates to compare revenue.";
+
+if(recent.length>=2){
+ const firstRevenue=byDate[recent[0]];
+ const latestRevenue=byDate[recent[recent.length-1]];
+
+ const change=firstRevenue>0
+  ?((latestRevenue-firstRevenue)/firstRevenue)*100
+  :null;
+
+ comparison=change===null
+  ?"The first recorded date had no revenue, so a percentage comparison isn't available."
+  :change>0
+   ?`Revenue increased ${change.toFixed(1)}% between your first and latest displayed dates.`
+   :change<0
+    ?`Revenue decreased ${Math.abs(change).toFixed(1)}% between your first and latest displayed dates.`
+    :"Revenue was unchanged between your first and latest displayed dates.";
+}
+
+$("iSalesTrends").textContent=dates.length
+ ?`${state.sales.length} recorded sale entries across ${dates.length} dates. Total revenue: ${money(totalRevenue)}. Average revenue per recorded sales date: ${money(averageRevenue)}. Highest-revenue date: ${bestDate} (${money(byDate[bestDate])}). ${comparison}`
+ :"No sales have been recorded yet.";
+
 
  $("iTrendChart").innerHTML=recent.length
   ?recent.map((d,i)=>`
