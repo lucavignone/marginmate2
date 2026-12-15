@@ -739,7 +739,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, 
 
 const $=id=>document.getElementById(id), money=n=>"$"+(Number(n)||0).toFixed(2);
 let state={products:[],sales:[]}, editingId=null, currentUser=null, isSignup=false;
-
+let selectedPlan = null;
 function authMessage(message, error=false){
   $("authMessage").textContent=message;
   $("authMessage").style.color=error?"#b93838":"#13845b";
@@ -759,8 +759,16 @@ $("authForm").addEventListener("submit",async e=>{
   $("authSubmit").disabled=true; authMessage(isSignup?"Creating your account…":"Signing in…");
   try{
     if(isSignup){
-      const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://lucavignone.github.io/marginmate2/"}});
-      if(error) throw error;
+const {data,error}=await db.auth.signUp({
+  email,
+  password,
+  options:{
+    emailRedirectTo:"https://lucavignone.github.io/marginmate2/",
+    data:{
+      plan: selectedPlan
+    }
+  }
+});      if(error) throw error;
       if(data.session){await enterApp(data.user);}
       else authMessage("Account created. Check your email for a confirmation link, then return here and sign in.");
     }else{
