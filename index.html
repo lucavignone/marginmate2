@@ -498,6 +498,9 @@ td button {
 </aside>
 <main class="main">
  <header class="top"><div><div class="eyebrow">YOUR SELLER WORKSPACE</div><h1 id="pageTitle">Overview</h1><div class="muted" id="pageSub">A clearer view of your products and sales.</div></div><div style="display:flex;align-items:center;gap:8px"><div class="pill" id="accountEmail">SIGNED IN</div><button class="secondary" id="signOutBtn">Sign out</button></div></header>
+  <div class="notice" id="accountStatus" role="status" aria-live="polite" style="margin-bottom:18px">
+  Loading your account status...
+</div>
 
 <section class="section active" id="home">
  <div class="cards">
@@ -755,6 +758,70 @@ const $=id=>document.getElementById(id), money=n=>"$"+(Number(n)||0).toFixed(2);
 let state={products:[],sales:[]}, editingId=null, currentUser=null, isSignup=false;
 let selectedPlan = null;
 let currentProfile = null;
+  function isOwner() {
+  return currentProfile?.role === "owner";
+}
+
+function hasPlanAccess() {
+  if (!currentProfile) return false;
+  if (isOwner()) return true;
+
+  const plan = currentProfile.plan;
+  const status = currentProfile.subscription_status;
+
+  if (plan === "starter") {
+    if (status === "active") return true;
+
+    return status === "trialing" &&
+      currentProfile.trial_ends_at &&
+      new Date(currentProfile.trial_ends_at) > new Date();
+  }
+
+  return ["pro", "business"].includes(plan) &&
+    status === "active";
+}
+
+function productLimit() {
+  if (isOwner()) return Infinity;
+
+  if (["pro", "business"].includes(currentProfile?.plan)) {
+    return Infinity;
+  }
+
+  return 10;
+}
+
+function renderAccountStatus() {
+  const box = $("accountStatus");
+
+  if (!currentProfile) {
+    box.textContent = "Account status unavailable.";
+    return;
+  }
+
+  if (isOwner()) {
+    box.textContent = "OWNER ACCOUNT · Unlimited products · No subscription required.";
+    return;
+  }
+
+  const plan = currentProfile.plan;
+  const status = currentProfile.subscription_status;
+
+  if (plan === "starter" && status === "trialing") {
+    const end = new Date(currentProfile.trial_ends_at);
+    const days = Math.max(0, Math.ceil(
+      (end - new Date()) / (1000 * 60 * 60 * 24)
+    ));
+
+    box.textContent = days > 0
+      ? `STARTER · Free trial · ${days} day(s) remaining · 10-product limit.`
+      : "STARTER · Your free trial has expired. Your data remains available to view.";
+  } else if (status === "active") {
+    box.textContent = `${plan.toUpperCase()} · Active account.`;
+  } else {
+    box.textContent = `${plan.toUpperCase()} · Subscription not active. Billing is coming soon. Your data remains available to view.`;
+  }
+}
 function authMessage(message, error=false){
   $("authMessage").textContent=message;
   $("authMessage").style.color=error?"#b93838":"#13845b";
@@ -812,8 +879,9 @@ const {data,error}=await db.auth.signUp({
 });
 $("signOutBtn").addEventListener("click",async()=>{
   await db.auth.signOut();
-  currentUser=null; state={products:[],sales:[]};
-  $("mainApp").style.display="none"; $("authScreen").style.display="grid";
+currentUser=null;
+currentProfile=null;
+state={products:[],sales:[]};  $("mainApp").style.display="none"; $("authScreen").style.display="grid";
   authMessage("You have signed out.");
 });
 
@@ -830,7 +898,7 @@ async function enterApp(user){
     if(profileError) throw profileError;
 
     currentProfile=profile;
-
+    renderAccountStatus();
     $("authScreen").style.display="none";
     $("mainApp").style.display="grid";
 
