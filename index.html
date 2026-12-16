@@ -1440,7 +1440,7 @@ document.querySelectorAll(".plan-card").forEach(card => {
   });
 });
 
-// DASHBOARD PRICING PLAN SELECTION
+// DASHBOARD PRICING PLAN SELECTION + STRIPE CHECKOUT
 const pricingPlans = document.querySelectorAll(".pricing-plan");
 const pricingSelection = document.getElementById("pricingSelection");
 
@@ -1457,19 +1457,52 @@ function selectPricingPlan(card) {
   card.style.background = "linear-gradient(145deg, #192b46, #101a2b)";
   card.setAttribute("aria-pressed", "true");
 
-  pricingSelection.textContent =
-  card.dataset.plan + " plan selected!";
+  pricingSelection.textContent = card.dataset.plan + " plan selected!";
+}
+
+async function startStripeCheckout(plan) {
+  pricingSelection.textContent = "Connecting to secure checkout...";
+
+  try {
+    const { data: { session }, error: sessionError } =
+      await db.auth.getSession();
+
+    if (sessionError || !session) {
+      pricingSelection.textContent = "Please sign in before selecting a plan.";
+      return;
+    }
+
+    const { data, error } = await db.functions.invoke(
+      "create-checkout-session",
+      {
+        body: { plan }
+      }
+    );
+
+    if (error || !data?.url) {
+      throw new Error("Could not start checkout. Please try again.");
+    }
+
+    window.location.href = data.url;
+
+  } catch (error) {
+    console.error("Checkout error:", error);
+    pricingSelection.textContent =
+      error.message || "Checkout could not be started.";
+  }
 }
 
 pricingPlans.forEach(card => {
   card.addEventListener("click", () => {
     selectPricingPlan(card);
+    startStripeCheckout(card.dataset.plan);
   });
 
   card.addEventListener("keydown", event => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       selectPricingPlan(card);
+      startStripeCheckout(card.dataset.plan);
     }
   });
 });
