@@ -1072,7 +1072,7 @@ function renderAccountStatus() {
 }
 function authMessage(message, error=false){
   $("authMessage").textContent=message;
-  $("authMessage").style.color=error?"#b93838":"#13845b";
+  $("authMessage").fustyle.color=error?"#b93838":"#13845b";
 }
 $("authToggle").addEventListener("click",()=>{
   isSignup=!isSignup;
@@ -1117,27 +1117,20 @@ const {data,error}=await db.auth.signUp({
 });      if(error) throw error;
       if(data.session){await enterApp(data.user);}
       else authMessage("Account created. Check your email for a confirmation link, then return here and sign in.");
-    
-}else{
-  authMessage("Contacting Supabase...");
-
-  const {data,error}=await db.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if(error) throw error;
-
-  authMessage("Supabase login successful. Loading dashboard...");
-
-  await enterApp(data.user);
-}
-catch(err){
-  authMessage(err.message||"Something went wrong. Please try again.",true);
-}
-finally{
-  $("authSubmit").disabled=false;
-}
+    }else{
+      const {data,error}=await db.auth.signInWithPassword({email,password});
+      if(error) throw error;
+      await enterApp(data.user);
+    }
+  }catch(err){authMessage(err.message||"Something went wrong. Please try again.",true);}
+  finally{$("authSubmit").disabled=false;}
+});
+$("signOutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+currentUser=null;
+currentProfile=null;
+state={products:[],sales:[]};  $("mainApp").style.display="none"; $("authScreen").style.display="grid";
+  authMessage("You have signed out.");
 });
 
 async function enterApp(user){
