@@ -1072,7 +1072,7 @@ function renderAccountStatus() {
 }
 function authMessage(message, error=false){
   $("authMessage").textContent=message;
-  $("authMessage").fustyle.color=error?"#b93838":"#13845b";
+  $("authMessage").style.color=error?"#b93838":"#13845b";
 }
 $("authToggle").addEventListener("click",()=>{
   isSignup=!isSignup;
