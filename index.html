@@ -1119,7 +1119,9 @@ const {data,error}=await db.auth.signUp({
       else authMessage("Account created. Check your email for a confirmation link, then return here and sign in.");
     }else{
       const {data,error}=await db.auth.signInWithPassword({email,password});
+      console.log("AUTHENTICATION COMPLETED");
       if(error) throw error;
+      console.log("STARTING DASHBOARD");
       await enterApp(data.user);
     }
   }catch(err){authMessage(err.message||"Something went wrong. Please try again.",true);}
