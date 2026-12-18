@@ -966,7 +966,7 @@ function renderAccountStatus() {
 }
 function authMessage(message, error=false){
   $("authMessage").textContent=message;
-  $("authMessage").style.color=error?"#b93838":"#13845b";
+  $("authMessage").fustyle.color=error?"#b93838":"#13845b";
 }
 $("authToggle").addEventListener("click",()=>{
   isSignup=!isSignup;
@@ -1554,6 +1554,29 @@ backButton.addEventListener("click", () => {
 document.getElementById("skipIntro").addEventListener("click", closeIntro);
 document.getElementById("introSignup").addEventListener("click", closeIntro);
 document.getElementById("introLogin").addEventListener("click", closeIntro);
+
+// MARGINMATE LANDING PAGE NAVIGATION
+const landingPage = document.getElementById("landingPage");
+
+function openMarginMateSignup() {
+  landingPage.style.display = "none";
+  intro.style.display = "flex";
+  showIntroSlide(0);
+}
+
+function openMarginMateLogin() {
+  landingPage.style.display = "none";
+  intro.style.display = "none";
+  document.getElementById("authScreen").style.display = "grid";
+
+  if (isSignup) {
+    document.getElementById("authToggle").click();
+  }
+}
+
+document.getElementById("landingGetStarted").addEventListener("click", openMarginMateSignup);
+document.getElementById("landingPricingButton").addEventListener("click", openMarginMateSignup);
+document.getElementById("landingLogin").addEventListener("click", openMarginMateLogin);
 
 if (localStorage.getItem("marginMateIntroSeen") === "true") {
   intro.style.display = "none";
