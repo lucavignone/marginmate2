@@ -1118,7 +1118,15 @@ const {data,error}=await db.auth.signUp({
       if(data.session){await enterApp(data.user);}
       else authMessage("Account created. Check your email for a confirmation link, then return here and sign in.");
     }else{
-      const {data,error}=await db.auth.signInWithPassword({email,password});
+      authMessage("Contacting Supabase...");
+
+const {data,error}=await db.auth.signInWithPassword({email,password});
+
+if(error) throw error;
+
+authMessage("Supabase login successful. Loading dashboard...");
+
+await enterApp(data.user);
 if(error) throw error;
 
 authMessage("Sign-in successful. Loading your dashboard...");
