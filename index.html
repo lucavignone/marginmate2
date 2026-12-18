@@ -1072,7 +1072,8 @@ function renderAccountStatus() {
 }
 function authMessage(message, error=false){
   $("authMessage").textContent=message;
-$("authMessage").style.color=error?"#b93838":"#13845b";}
+  $("authMessage").fustyle.color=error?"#b93838":"#13845b";
+}
 $("authToggle").addEventListener("click",()=>{
   isSignup=!isSignup;
   $("authTitle").textContent=isSignup?"Create your account":"Welcome back";
