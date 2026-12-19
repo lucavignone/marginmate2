@@ -1162,8 +1162,7 @@ async function enterApp(user){
     currentProfile=null;
     $("authScreen").style.display="grid";
     $("mainApp").style.display="none";
-    authMessage("Could not load your account: "+err.message,true);
-  }
+authMessage("Could not load your account: "+(err.message||JSON.stringify(err)),true);  }
 }
 async function loadCloud(){
   const [pr,sr]=await Promise.all([
