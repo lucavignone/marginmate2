@@ -1127,6 +1127,7 @@ const {data,error}=await db.auth.signUp({
       else authMessage("Account created. Check your email for a confirmation link, then return here and sign in.");
     }else{
       const {data,error}=await db.auth.signInWithPassword({email,password});
+      authMessage("Supabase login request completed.");
       if(error) throw error;
       await enterApp(data.user);
     }
