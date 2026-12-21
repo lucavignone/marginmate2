@@ -1626,7 +1626,9 @@ $("sDate").value=new Date().toISOString().slice(0,10);
 // after reading its persisted session from browser storage.
 db.auth.onAuthStateChange((event, session) => {
   if (event === "INITIAL_SESSION" && session && session.user) {
-    enterApp(session.user);
+    setTimeout(() => {
+      enterApp(session.user);
+    }, 0);
   }
   if (event === "SIGNED_OUT") {
     currentUser = null;
