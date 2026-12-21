@@ -1348,41 +1348,80 @@ $("iSalesTrends").textContent=dates.length
 }
 
 
+
 function answerInsight(question){
  const q=question.toLowerCase().trim();
  const t=totals();
 
- const ranked=state.products
-  .map(p=>({
-   ...p,
-   unitProfit:p.price-p.cost,
-   margin:p.price>0?((p.price-p.cost)/p.price)*100:0
-  }))
-  .sort((a,b)=>b.unitProfit-a.unitProfit);
+ const ranked=state.products.map(p=>({
+  ...p,
+  unitProfit:p.price-p.cost,
+  margin:p.price>0?((p.price-p.cost)/p.price)*100:0
+ })).sort((a,b)=>b.unitProfit-a.unitProfit);
 
  const low=state.products.filter(p=>p.qty>0&&p.qty<=3);
  const out=state.products.filter(p=>p.qty<=0);
 
  const now=new Date();
- const month=now.getMonth();
- const year=now.getFullYear();
-
  const monthlySales=state.sales.filter(s=>{
   const d=new Date(s.date+"T12:00:00");
-  return d.getMonth()===month&&d.getFullYear()===year;
+  return d.getMonth()===now.getMonth()&&
+         d.getFullYear()===now.getFullYear();
  });
 
  const monthlyRevenue=monthlySales.reduce((sum,s)=>sum+s.qty*s.price,0);
  const monthlyProfit=monthlySales.reduce((sum,s)=>sum+s.qty*(s.price-s.cost),0);
 
+ if(/lowest profit|least profitable|worst profit/.test(q)){
+  if(!ranked.length)return "Add products first to compare profits.";
+  const p=ranked[ranked.length-1];
+  return `${p.name} has the lowest estimated profit per unit at ${money(p.unitProfit)}.`;
+ }
+
  if(/most profitable|highest profit|profit per unit|best product/.test(q)){
-  if(!ranked.length)return "You haven't added any products yet. Add products with their costs and selling prices first.";
+  if(!ranked.length)return "You haven't added any products yet.";
   const p=ranked[0];
-  return `${p.name} has the highest estimated profit per unit at ${money(p.unitProfit)}. Its selling price is ${money(p.price)} and its product cost is ${money(p.cost)}.`;
+  return `${p.name} has the highest estimated profit per unit at ${money(p.unitProfit)}. Selling price: ${money(p.price)}. Product cost: ${money(p.cost)}.`;
+ }
+
+ if(/lowest margin|smallest margin/.test(q)){
+  if(!ranked.length)return "Add products with costs and selling prices first.";
+  const p=[...ranked].sort((a,b)=>a.margin-b.margin)[0];
+  return `${p.name} has the lowest estimated profit margin at ${p.margin.toFixed(1)}%.`;
+ }
+
+ if(/highest margin|best margin/.test(q)){
+  if(!ranked.length)return "Add products with costs and selling prices first.";
+  const p=[...ranked].sort((a,b)=>b.margin-a.margin)[0];
+  return `${p.name} has the highest estimated profit margin at ${p.margin.toFixed(1)}%.`;
+ }
+
+ if(/average margin|average profit margin|margin percentage/.test(q)){
+  if(!ranked.length)return "Add products with costs and selling prices first.";
+  const average=ranked.reduce((sum,p)=>sum+p.margin,0)/ranked.length;
+  return `Your average estimated product profit margin is ${average.toFixed(1)}%, before other expenses.`;
+ }
+
+ if(/inventory value|stock value|value of.*inventory|worth.*inventory/.test(q)){
+  return `Your current inventory has an estimated cost value of ${money(t.stock)}. This is based on the cost of your products multiplied by their remaining quantities.`;
+ }
+
+ if(/units in stock|how many units|total units/.test(q)){
+  return `You currently have ${t.units} total units across ${state.products.length} products.`;
  }
 
  if(/monthly|this month/.test(q)){
-  return `This month you have recorded ${monthlySales.length} sales. Revenue is ${money(monthlyRevenue)} and estimated gross profit is ${money(monthlyProfit)}. These figures only include sales entered in MarginMate.`;
+  return `This month you have recorded ${monthlySales.length} sales. Revenue is ${money(monthlyRevenue)} and estimated gross profit is ${money(monthlyProfit)}.`;
+ }
+
+ if(/sales trend|sales performance|trending|sales over time/.test(q)){
+  if(!state.sales.length)return "You haven't recorded any sales yet.";
+  const dates={};
+  state.sales.forEach(s=>{
+   dates[s.date]=(dates[s.date]||0)+s.qty*s.price;
+  });
+  const recent=Object.keys(dates).sort().slice(-7);
+  return `Your latest recorded sales dates show ${money(recent.reduce((sum,d)=>sum+dates[d],0))} in revenue across ${recent.length} dates. This describes recorded sales, not a forecast.`;
  }
 
  if(/revenue|sales total|how much.*made/.test(q)){
@@ -1391,31 +1430,16 @@ function answerInsight(question){
 
  if(/restock|stock|inventory|low|out of stock/.test(q)){
   if(!state.products.length)return "You haven't added any products yet.";
-
-  const lowText=low.length
-   ?low.map(p=>`${p.name} (${p.qty} remaining)`).join(", ")
-   :"No products are currently low on stock.";
-
-  const outText=out.length
-   ?out.map(p=>p.name).join(", ")
-   :"No products are currently out of stock.";
-
-  return `Inventory update: ${outText}. Low-stock products: ${lowText}. Review your sales and expected demand before ordering more stock.`;
- }
-
- if(/margin|percentage/.test(q)){
-  if(!ranked.length)return "Add products with their costs and selling prices to calculate profit margins.";
-
-  const average=ranked.reduce((sum,p)=>sum+p.margin,0)/ranked.length;
-
-  return `Your average estimated product profit margin is ${average.toFixed(1)}%. This is calculated from your product selling prices and costs, before other expenses.`;
+  const lowText=low.length?low.map(p=>`${p.name} (${p.qty} remaining)`).join(", "):"No low-stock products.";
+  const outText=out.length?out.map(p=>p.name).join(", "):"No products out of stock.";
+  return `Inventory update: ${outText}. Low-stock products: ${lowText}. Review expected demand before restocking.`;
  }
 
  if(/summar|business|overview|profit/.test(q)){
-  return `Business overview: You have ${state.products.length} products and ${t.units} units in stock. Recorded revenue is ${money(t.revenue)} and estimated gross profit on recorded sales is ${money(t.profit)}. ${low.length} products are low on stock and ${out.length} are out of stock.`;
+  return `Business overview: ${state.products.length} products and ${t.units} units in stock. Recorded revenue: ${money(t.revenue)}. Estimated gross profit: ${money(t.profit)}. Inventory cost value: ${money(t.stock)}. ${low.length} low-stock products and ${out.length} out-of-stock products.`;
  }
 
- return "I can help with product profits, total revenue, monthly performance, inventory alerts, profit margins, and business summaries. Try asking one of those questions.";
+ return "I can help with product profits, revenue, monthly performance, inventory value, sales trends, stock alerts, and profit margins. Try asking one of those questions.";
 }
 
 function showInsightAnswer(q){
