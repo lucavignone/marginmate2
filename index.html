@@ -1155,9 +1155,12 @@ async function enterApp(user){
     if(profileError) throw profileError;
 
     currentProfile=profile;
-    renderAccountStatus();
-    $("authScreen").style.display="none";
-    $("mainApp").style.display="grid";
+renderAccountStatus();
+
+$("landingPage").style.display="none";
+$("introScreen").style.display="none";
+$("authScreen").style.display="none";
+$("mainApp").style.display="grid";
 
     $("accountEmail").textContent=
       (user.email||"SIGNED IN")+
