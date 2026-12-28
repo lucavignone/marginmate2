@@ -1694,9 +1694,21 @@ backButton.addEventListener("click", () => {
   showIntroSlide(currentSlide - 1);
 });
 
-document.getElementById("skipIntro").addEventListener("click", closeIntro);
-document.getElementById("introSignup").addEventListener("click", closeIntro);
-document.getElementById("introLogin").addEventListener("click", closeIntro);
+document.getElementById("skipIntro").addEventListener("click", () => {
+  closeIntro();
+});
+
+document.getElementById("introSignup").addEventListener("click", () => {
+  closeIntro();
+  openMarginMateLogin();
+  if (!isSignup) {
+    document.getElementById("authToggle").click();
+  }
+});
+
+document.getElementById("introLogin").addEventListener("click", () => {
+  openMarginMateLogin();
+});
 
 // MARGINMATE LANDING PAGE NAVIGATION
 const landingPage = document.getElementById("landingPage");
