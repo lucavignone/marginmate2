@@ -365,6 +365,84 @@ td button {
     padding: 16px !important;
   }
 }
+  /* Profile dropdown menu */
+.profile-menu {
+  position: relative;
+}
+
+#profileMenuToggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+}
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #3157d5;
+  color: white;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 230px;
+  padding: 12px;
+  background: #111c2e;
+  border: 1px solid #304563;
+  border-radius: 12px;
+  box-shadow: 0 14px 35px #0006;
+  z-index: 100;
+}
+
+.profile-dropdown-email {
+  padding: 8px;
+  color: #dce7ff;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.profile-dropdown-divider {
+  height: 1px;
+  background: #304563;
+  margin: 8px 0;
+}
+
+.profile-dropdown-label {
+  padding: 5px 8px;
+  color: #8396b5;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+
+.profile-dropdown-item {
+  padding: 9px 8px;
+  color: #dce7ff;
+  font-size: 12px;
+}
+
+.profile-signout {
+  width: 100%;
+  padding: 10px;
+  text-align: left;
+  color: #ff9aa2;
+  background: #3b202b;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.profile-signout:hover {
+  background: #512b38;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -777,7 +855,21 @@ td button {
  <div class="side-note">SELLER WORKSPACE<br>Local demo · Your data stays in this browser</div>
 </aside>
 <main class="main">
- <header class="top"><div><div class="eyebrow">YOUR SELLER WORKSPACE</div><h1 id="pageTitle">Overview</h1><div class="muted" id="pageSub">A clearer view of your products and sales.</div></div><div style="display:flex;align-items:center;gap:8px"><div class="pill" id="accountEmail">SIGNED IN</div><button class="secondary" id="signOutBtn">Sign out</button></div></header>
+ <header class="top"><div><div class="eyebrow">YOUR SELLER WORKSPACE</div><h1 id="pageTitle">Overview</h1><div class="muted" id="pageSub">A clearer view of your products and sales.</div></div><div class="profile-menu">
+  <button class="secondary" id="profileMenuToggle" type="button">
+    <span class="profile-avatar">M</span>
+    <span>My Account</span>
+    <span>⌄</span>
+  </button>
+  <div class="profile-dropdown" id="profileDropdown" style="display:none;">
+    <div class="profile-dropdown-email" id="accountEmail">SIGNED IN</div>
+    <div class="profile-dropdown-divider"></div>
+    <div class="profile-dropdown-label">ACCOUNT</div>
+    <div class="profile-dropdown-item">Subscription details</div>
+    <div class="profile-dropdown-divider"></div>
+    <button class="profile-signout" id="signOutBtn" type="button">Sign out</button>
+  </div>
+</div>
   <div class="notice" id="accountStatus" role="status" aria-live="polite" style="margin-bottom:18px">
   Loading your account status...
 </div>
